@@ -22,7 +22,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $action = $_POST['action'] ?? '';
 
-        if ($action === 'save_package') {
+        if ($action === 'inline_edit_package') {
+            $id = (int)($_POST['package_id'] ?? 0);
+            $name = trim((string)($_POST['package_name'] ?? ''));
+            $speed = trim((string)($_POST['speed'] ?? ''));
+            $priceRaw = trim((string)($_POST['price'] ?? ''));
+            $type = strtolower(trim((string)($_POST['package_type'] ?? '')));
+            $status = (string)($_POST['status'] ?? 'active');
+            if ($id < 1) throw new Exception('Invalid package.');
+            if ($name === '' || strlen($name) > 100) throw new Exception('Enter a package name (maximum 100 characters).');
+            if ($speed === '' || strlen($speed) > 50) throw new Exception('Enter the package speed.');
+            if (!is_numeric($priceRaw) || (float)$priceRaw < 0) throw new Exception('Enter a valid package price.');
+            if (!preg_match('/^[a-z0-9_+ -]{1,30}$/', $type)) {
+    throw new Exception('Choose a valid connection type.');
+}
+            if (!in_array($status, ['active', 'inactive'], true)) throw new Exception('Invalid package status.');
+            $price = (float)$priceRaw;
+            $stmt = $conn->prepare('UPDATE packages SET package_name = ?, speed = ?, price = ?, package_type = ?, status = ? WHERE id = ?');
+            $stmt->bind_param('ssdssi', $name, $speed, $price, $type, $status, $id);
+            $stmt->execute(); $stmt->close();
+            $success = 'Package row updated successfully.';
+        } elseif ($action === 'save_package') {
             $id = (int)($_POST['package_id'] ?? 0);
             $name = trim((string)($_POST['package_name'] ?? ''));
             $speed = trim((string)($_POST['speed'] ?? ''));
@@ -33,7 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($name === '' || strlen($name) > 100) throw new Exception('Enter a package name (maximum 100 characters).');
             if ($speed === '' || strlen($speed) > 50) throw new Exception('Enter the package speed.');
             if (!is_numeric($priceRaw) || (float)$priceRaw < 0) throw new Exception('Enter a valid package price.');
-            if (!preg_match('/^[a-z0-9_-]{1,30}$/', $type)) throw new Exception('Choose a valid connection type.');
+            if (!preg_match('/^[a-z0-9_+ -]{1,30}$/', $type)) {
+    throw new Exception('Choose a valid connection type.');
+}
             if (!in_array($status, ['active', 'inactive'], true)) throw new Exception('Invalid package status.');
             $price = (float)$priceRaw;
 
@@ -165,7 +187,7 @@ while ($row = $result->fetch_assoc()) $extraCharges[] = $row;
  <div class="max-w-5xl mx-auto mt-8 bg-white rounded-xl shadow-xl overflow-hidden"><div class="p-4 flex items-center justify-between border-b"><h2 class="font-bold text-lg">Existing Packages</h2><button type="button" onclick="closeModal('packagesModal')" class="px-3 py-2 rounded bg-slate-200">Close</button></div>
  <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">Package</th><th class="p-3">Speed</th><th class="p-3">Price</th><th class="p-3">Type</th><th class="p-3">Status</th><th class="p-3">Action</th></tr></thead><tbody>
  <?php if (!$packages): ?><tr><td colspan="6" class="p-5 text-center text-slate-500">No packages found.</td></tr><?php endif; ?>
- <?php foreach ($packages as $p): ?><tr class="border-t"><td class="p-3 font-medium"><?= h($p['package_name']) ?></td><td class="p-3"><?= h($p['speed']) ?></td><td class="p-3">KES <?= number_format((float)$p['price'],2) ?></td><td class="p-3"><?= h($p['package_type']) ?></td><td class="p-3"><?= h($p['status']) ?></td><td class="p-3"><button type="button" class="text-indigo-600 font-semibold" onclick='editPackage(<?= json_encode($p, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>)'>Edit</button></td></tr><?php endforeach; ?>
+ <?php foreach ($packages as $p): ?><tr class="border-t package-row" data-package='<?= h(json_encode($p, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT)) ?>'><td class="p-3 font-medium"><?= h($p['package_name']) ?></td><td class="p-3"><?= h($p['speed']) ?></td><td class="p-3">KES <?= number_format((float)$p['price'],2) ?></td><td class="p-3"><?= h($p['package_type']) ?></td><td class="p-3"><?= h($p['status']) ?></td><td class="p-3"><button type="button" class="text-indigo-600 font-semibold" onclick="inlineEditPackage(this)">Edit</button></td></tr><?php endforeach; ?>
  </tbody></table></div></div></div>
 <!-- Extra charges table modal -->
 <div id="chargesModal" class="fixed inset-0 z-40 hidden bg-black/50 p-4 overflow-y-auto" role="dialog" aria-modal="true">
@@ -186,27 +208,27 @@ while ($row = $result->fetch_assoc()) $extraCharges[] = $row;
 function openModal(id){document.getElementById(id).classList.remove("hidden");}
 function closeModal(id){document.getElementById(id).classList.add("hidden");}
 function editCharge(c){document.getElementById("edit_charge_id").value=c.id;document.getElementById("edit_charge_user").value=c.user_id;document.getElementById("edit_charge_name").value=c.charge_name;document.getElementById("edit_charge_amount").value=c.amount;openModal("chargeEditModal");}
-function editPackage(p) {
- // Close the table modal first, then load the package into the existing form.
- closeModal('packagesModal');
- document.getElementById('package_id').value = p.id;
- document.getElementById('package_name').value = p.package_name || '';
- document.getElementById('speed').value = p.speed || '';
- document.getElementById('price').value = p.price;
- const type = document.getElementById('package_type');
- if (![...type.options].some(o => o.value === p.package_type)) {
-   type.add(new Option(p.package_type, p.package_type));
- }
- type.value = p.package_type;
- document.getElementById('package_status').value = p.status;
- document.getElementById('savePackageBtn').textContent = 'Update Package';
- // Wait for modal closure before scrolling to the form.
- setTimeout(() => {
-   const formSection = document.getElementById('package-form');
-   if (formSection) formSection.scrollIntoView({behavior:'smooth', block:'start'});
-   document.getElementById('package_name').focus({preventScroll:true});
- }, 100);
+function inlineEditPackage(button) {
+ const row = button.closest('tr');
+ const p = JSON.parse(row.dataset.package);
+ row.dataset.original = row.innerHTML;
+ row.cells[0].innerHTML = `<input class="border rounded p-2 w-full" maxlength="100" value="${escapeHtml(p.package_name)}">`;
+ row.cells[1].innerHTML = `<input class="border rounded p-2 w-full" maxlength="50" value="${escapeHtml(p.speed)}">`;
+ row.cells[2].innerHTML = `<input class="border rounded p-2 w-full" type="number" min="0" step="0.01" value="${p.price}">`;
+ row.cells[3].innerHTML = `<input class="border rounded p-2 w-full" maxlength="30" value="${escapeHtml(p.package_type)}">`;
+ row.cells[4].innerHTML = `<select class="border rounded p-2 w-full"><option value="active">active</option><option value="inactive">inactive</option></select>`;
+ row.cells[4].querySelector('select').value = p.status;
+ row.cells[5].innerHTML = `<button type="button" class="text-green-700 font-semibold mr-2" onclick="saveInlinePackage(this, ${p.id})">Save</button><button type="button" class="text-slate-600" onclick="cancelInlinePackage(this)">Cancel</button>`;
 }
+function escapeHtml(value) { return String(value).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); }
+function saveInlinePackage(button, id) {
+ const row = button.closest('tr'); const cells = row.cells;
+ const form = document.createElement('form'); form.method='post';
+ const values = {csrf_token: <?= json_encode($csrf) ?>, action:'inline_edit_package', package_id:id, package_name:cells[0].querySelector('input').value, speed:cells[1].querySelector('input').value, price:cells[2].querySelector('input').value, package_type:cells[3].querySelector('input').value, status:cells[4].querySelector('select').value};
+ for (const [key,value] of Object.entries(values)) { const input=document.createElement('input'); input.type='hidden'; input.name=key; input.value=value; form.appendChild(input); }
+ document.body.appendChild(form); form.submit();
+}
+function cancelInlinePackage(button) { const row=button.closest('tr'); row.innerHTML=row.dataset.original; }
 function resetPackageForm() {
  document.getElementById('packageForm').reset();
  document.getElementById('package_id').value = '0';
