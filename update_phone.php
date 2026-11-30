@@ -32,6 +32,29 @@ $password =
 $phone =
     trim($_POST['phone'] ?? '');
 
+    // Remove spaces and common phone number separators
+$phone = preg_replace('/[\s\-]/', '', $phone);
+
+// Validate and normalize Kenyan phone numbers
+if (preg_match('/^0[17]\d{8}$/', $phone)) {
+
+    // Convert 07XXXXXXXX or 01XXXXXXXX to 2547XXXXXXXX or 2541XXXXXXXX
+    $phone = '254' . substr($phone, 1);
+
+} elseif (preg_match('/^254[17]\d{8}$/', $phone)) {
+
+    // Already in international format; keep unchanged
+
+} else {
+
+    echo json_encode([
+        "status" => "error",
+        "message" => "Invalid phone number. Enter a number starting with 254, 07 or 01."
+    ]);
+
+    exit;
+}
+
 if (empty($password) || empty($phone)) {
 
     echo json_encode([
