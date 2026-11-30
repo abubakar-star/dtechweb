@@ -738,17 +738,24 @@ document.getElementById("updatePhoneBtn")
     error.classList.add("hidden");
 
     /* Kenya phone validation */
-    const phoneRegex = /^2547\d{8}$/;
+const phoneRegex = /^(?:254[17]\d{8}|0[17]\d{8})$/;
 
-    if (!phoneRegex.test(phone)) {
+if (!phoneRegex.test(phone)) {
 
-        error.textContent =
-            "Enter a valid Safaricom number starting with 254";
+    error.textContent =
+        "Enter a valid Kenyan number starting with 254, 07 or 01.";
 
-        error.classList.remove("hidden");
+    error.classList.remove("hidden");
 
-        return;
-    }
+    return;
+}
+
+/* Convert local Kenyan numbers to international format */
+let normalizedPhone = phone;
+
+if (phone.startsWith("0")) {
+    normalizedPhone = "254" + phone.substring(1);
+}
 
     /* START BUTTON LOADING */
     btn.disabled = true;
@@ -775,10 +782,10 @@ document.getElementById("updatePhoneBtn")
                     "application/x-www-form-urlencoded"
                 },
 
-                body: new URLSearchParams({
-                    password: password,
-                    phone: phone
-                })
+              body: new URLSearchParams({
+    password: password,
+    phone: normalizedPhone
+})
             }
         );
 
