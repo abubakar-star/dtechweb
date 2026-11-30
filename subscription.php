@@ -319,7 +319,7 @@ $conn->close();
       box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
       font-weight: 600;
       animation: slideIn 0.5s ease-out forwards;
-      z-index: 1100;
+      z-index: 200000 !important;
       cursor: default;
       background-color: #16a34a; /* green-600 */
     }
