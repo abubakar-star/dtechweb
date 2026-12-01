@@ -236,6 +236,11 @@ $sql = "SELECT
             users.phone_number,
             users.username,
             users.account_number,
+            users.discount_type,
+            users.discount_value,
+            users.discount_active,
+            users.discount_duration,
+            users.discount_used,
             packages.price
         FROM users
         LEFT JOIN packages
@@ -259,8 +264,80 @@ if ($result->num_rows == 0) {
 $user = $result->fetch_assoc();
 
 $phone = trim($user['phone_number']);
-$amount = (int)$user['price'];
 $accountNumber = trim((string)($user['account_number'] ?? ''));
+
+/*
+|--------------------------------------------------------------------------
+| CUSTOMER DISCOUNT CALCULATION
+|--------------------------------------------------------------------------
+*/
+
+// Original package price. Never modify packages.price.
+$originalAmount = (float)$user['price'];
+
+// Default: no discount.
+$discountAmount = 0;
+$discountOneTime = 0;
+
+$discountActive = (int)($user['discount_active'] ?? 0) === 1;
+$discountType = $user['discount_type'] ?? '';
+$discountValue = (float)($user['discount_value'] ?? 0);
+$discountDuration = $user['discount_duration'] ?? '';
+$discountUsed = (int)($user['discount_used'] ?? 0) === 1;
+
+// Check whether the customer's discount is valid.
+$discountCanApply = (
+    $discountActive &&
+    $discountValue > 0 &&
+    in_array($discountType, ['percentage', 'fixed'], true) &&
+    in_array($discountDuration, ['permanent', 'one_time'], true)
+);
+
+// Prevent invalid percentage discounts.
+if ($discountType === 'percentage' && $discountValue > 100) {
+    $discountCanApply = false;
+}
+
+// Do not reuse an already consumed one-time discount.
+if ($discountDuration === 'one_time' && $discountUsed) {
+    $discountCanApply = false;
+}
+
+// Calculate the discount.
+if ($discountCanApply) {
+
+    if ($discountType === 'percentage') {
+
+        $discountAmount = $originalAmount * ($discountValue / 100);
+
+    } elseif ($discountType === 'fixed') {
+
+        $discountAmount = $discountValue;
+
+    }
+
+    // Never allow the discount to exceed the package price.
+    $discountAmount = min($discountAmount, $originalAmount);
+
+    // Remember that this payment uses a one-time discount.
+    if ($discountDuration === 'one_time') {
+        $discountOneTime = 1;
+    }
+}
+
+// Final amount sent to ZetuPay.
+$amount = (int)round($originalAmount - $discountAmount);
+
+// Validate final amount.
+if ($amount < 1 || $amount > 250000) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Invalid payment amount"
+    ]);
+
+    exit;
+}
 
 if ($amount < 1 || $amount > 250000) {
     echo json_encode([
@@ -292,15 +369,23 @@ $reference = "DLINK-" . $user['id'] . "-" . time();
 /* SAVE PENDING PAYMENT */
 $insert = $conn->prepare("
     INSERT INTO payments
-    (user_id, reference, amount, invoice_number, status)
-    VALUES (?, ?, ?, ?, 'pending')
+    (
+        user_id,
+        reference,
+        amount,
+        discount_one_time,
+        invoice_number,
+        status
+    )
+    VALUES (?, ?, ?, ?, ?, 'pending')
 ");
 
 $insert->bind_param(
-    "isds",
+    "isdis",
     $user_id,
     $reference,
     $amount,
+    $discountOneTime,
     $invoiceNumber
 );
 
