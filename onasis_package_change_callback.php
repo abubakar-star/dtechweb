@@ -1,4 +1,3 @@
-```php
 <?php
 
 include 'onasis_config_change.php';
@@ -313,7 +312,8 @@ try {
             package_id,
             invoice_number,
             amount,
-            status
+            status,
+            discount_one_time
         FROM payments
         WHERE reference = ?
         FOR UPDATE
@@ -480,6 +480,34 @@ $packageStmt->close();
     if (!$updatePayment->execute()) {
 
         throw new Exception("Payment update failed");
+    }
+
+    /*
+    =========================================
+    CONSUME ONE-TIME CUSTOMER DISCOUNT
+    =========================================
+    */
+
+    // Failed/cancelled payments never reach this successful-payment block.
+    if ((int)$payment['discount_one_time'] === 1) {
+        $discountStmt = $conn->prepare("
+            UPDATE users
+            SET discount_used = 1
+            WHERE id = ?
+            AND discount_duration = 'one_time'
+        ");
+
+        if (!$discountStmt) {
+            throw new Exception("Discount update preparation failed");
+        }
+
+        $discountStmt->bind_param("i", $userId);
+
+        if (!$discountStmt->execute()) {
+            throw new Exception("Failed to mark one-time discount as used");
+        }
+
+        $discountStmt->close();
     }
 
     /*
