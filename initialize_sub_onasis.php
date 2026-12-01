@@ -318,7 +318,12 @@ $stmt = $conn->prepare("
         id,
         phone_number,
         username,
-        account_number
+        account_number,
+        discount_type,
+        discount_value,
+        discount_active,
+        discount_duration,
+        discount_used
     FROM users
     WHERE id = ?
 ");
@@ -374,17 +379,59 @@ if ($pkgResult->num_rows == 0) {
 
 $package = $pkgResult->fetch_assoc();
 
-/* ASSIGN PACKAGE PRICE */
+/*
+|--------------------------------------------------------------------------
+| CUSTOMER DISCOUNT CALCULATION
+|--------------------------------------------------------------------------
+*/
 
-$amount = (float)$package['price'];
+// Keep the original package price unchanged in packages.price.
+$originalAmount = (float)$package['price'];
+$discountAmount = 0;
+$discountOneTime = 0;
+
+$discountActive = (int)($user['discount_active'] ?? 0) === 1;
+$discountType = $user['discount_type'] ?? '';
+$discountValue = (float)($user['discount_value'] ?? 0);
+$discountDuration = $user['discount_duration'] ?? '';
+$discountUsed = (int)($user['discount_used'] ?? 0) === 1;
+
+$discountCanApply = (
+    $discountActive &&
+    $discountValue > 0 &&
+    in_array($discountType, ['percentage', 'fixed'], true) &&
+    in_array($discountDuration, ['permanent', 'one_time'], true)
+);
+
+if ($discountType === 'percentage' && $discountValue > 100) {
+    $discountCanApply = false;
+}
+
+if ($discountDuration === 'one_time' && $discountUsed) {
+    $discountCanApply = false;
+}
+
+if ($discountCanApply) {
+    if ($discountType === 'percentage') {
+        $discountAmount = $originalAmount * ($discountValue / 100);
+    } elseif ($discountType === 'fixed') {
+        $discountAmount = $discountValue;
+    }
+
+    $discountAmount = min($discountAmount, $originalAmount);
+
+    if ($discountDuration === 'one_time') {
+        $discountOneTime = 1;
+    }
+}
+
+$amount = (int)round($originalAmount - $discountAmount);
 
 if ($amount < 1 || $amount > 250000) {
-
     echo json_encode([
         "success" => false,
         "message" => "Invalid payment amount"
     ]);
-
     exit;
 }
 
@@ -410,6 +457,43 @@ if (empty($phone)) {
     exit;
 }
 
+/*
+=========================================
+PREVENT DUPLICATE PENDING ONE-TIME DISCOUNT
+=========================================
+*/
+
+if ($discountOneTime === 1) {
+    $pendingCheck = $conn->prepare("
+        SELECT COUNT(*) AS pending_count
+        FROM payments
+        WHERE user_id = ?
+        AND discount_one_time = 1
+        AND status = 'pending'
+    ");
+
+    if (!$pendingCheck) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Could not verify pending discounted payments"
+        ]);
+        exit;
+    }
+
+    $pendingCheck->bind_param("i", $user_id);
+    $pendingCheck->execute();
+    $pendingResult = $pendingCheck->get_result()->fetch_assoc();
+    $pendingCheck->close();
+
+    if ((int)($pendingResult['pending_count'] ?? 0) > 0) {
+        echo json_encode([
+            "success" => false,
+            "message" => "You already have a pending payment using your one-time discount. Complete or resolve that payment before trying again."
+        ]);
+        exit;
+    }
+}
+
 /* CREATE UNIQUE REFERENCE */
 
 $reference = "DLINK-" . $user_id . "-" . time();
@@ -423,20 +507,22 @@ $insert = $conn->prepare("
         package_id,
         reference,
         amount,
+        discount_one_time,
         payment_type,
         invoice_number,
         status
     )
     VALUES
-    (?, ?, ?, ?, 'subscription', ?, 'pending')
+    (?, ?, ?, ?, ?, 'subscription', ?, 'pending')
 ");
 
 $insert->bind_param(
-    "iisds",
+    "iisdis",
     $user_id,
     $package_id,
     $reference,
     $amount,
+    $discountOneTime,
     $invoiceNumber
 );
 
