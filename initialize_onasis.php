@@ -363,6 +363,46 @@ if (empty($phone)) {
     exit;
 }
 
+/*
+=========================================
+PREVENT DUPLICATE PENDING ONE-TIME DISCOUNT
+=========================================
+*/
+
+if ($discountOneTime === 1) {
+
+    $pendingCheck = $conn->prepare("
+        SELECT COUNT(*) AS pending_count
+        FROM payments
+        WHERE user_id = ?
+        AND discount_one_time = 1
+        AND status = 'pending'
+    ");
+
+    if (!$pendingCheck) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Could not verify pending discounted payments"
+        ]);
+        exit;
+    }
+
+    $pendingCheck->bind_param("i", $user_id);
+    $pendingCheck->execute();
+
+    $pendingResult = $pendingCheck->get_result()->fetch_assoc();
+
+    $pendingCheck->close();
+
+    if ((int)$pendingResult['pending_count'] > 0) {
+        echo json_encode([
+            "success" => false,
+            "message" => "You already have a pending payment using your one-time discount. Complete or resolve that payment before trying again."
+        ]);
+        exit;
+    }
+}
+
 /* CREATE UNIQUE REFERENCE */
 $reference = "DLINK-" . $user['id'] . "-" . time();
 
