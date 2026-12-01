@@ -430,12 +430,17 @@ try {
     FETCH PAYMENT AND LOCK RECORD
     */
 
-    $stmt = $conn->prepare("
-        SELECT user_id, invoice_number, amount, status
-        FROM payments
-        WHERE reference = ?
-        FOR UPDATE
-    ");
+  $stmt = $conn->prepare("
+    SELECT
+        user_id,
+        invoice_number,
+        amount,
+        status,
+        discount_one_time
+    FROM payments
+    WHERE reference = ?
+    FOR UPDATE
+");
 
     $stmt->bind_param("s", $reference);
     $stmt->execute();
@@ -554,6 +559,35 @@ if ($userName === '') {
     if (!$updatePayment->execute()) {
         throw new Exception("Payment update failed");
     }
+
+    /*
+=========================================
+CONSUME ONE-TIME CUSTOMER DISCOUNT
+=========================================
+*/
+
+// Only consume the discount after successful payment confirmation.
+if ((int)$payment['discount_one_time'] === 1) {
+
+    $discountStmt = $conn->prepare("
+        UPDATE users
+        SET discount_used = 1
+        WHERE id = ?
+        AND discount_duration = 'one_time'
+    ");
+
+    if (!$discountStmt) {
+        throw new Exception("Discount update preparation failed");
+    }
+
+    $discountStmt->bind_param("i", $userId);
+
+    if (!$discountStmt->execute()) {
+        throw new Exception("Failed to mark one-time discount as used");
+    }
+
+    $discountStmt->close();
+}
 
     /*
     CALCULATE SUBSCRIPTION EXPIRY
