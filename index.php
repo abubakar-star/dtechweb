@@ -86,6 +86,11 @@ $sql = "SELECT
             u.last_name, 
             u.status,
             u.created_at,
+                        u.discount_type,
+            u.discount_value,
+            u.discount_active,
+            u.discount_duration,
+            u.discount_used,
             u.package_updated_popup,
             u.package_queue_popup,
             r.mac_address, 
@@ -122,6 +127,93 @@ $packagePriceNumber = 0.00;
 if (!empty($user) && isset($user['price']) && is_numeric($user['price'])) {
     $packagePriceNumber = (float) $user['price'];
 }
+
+/*
+================================================
+CLIENT DASHBOARD DISCOUNT CALCULATION
+================================================
+*/
+
+$dashboardDiscountAmount = 0;
+$dashboardPayableAmount = $packagePriceNumber;
+
+$dashboardDiscountActive =
+    (int)($user['discount_active'] ?? 0) === 1;
+
+$dashboardDiscountType =
+    $user['discount_type'] ?? '';
+
+$dashboardDiscountValue =
+    (float)($user['discount_value'] ?? 0);
+
+$dashboardDiscountDuration =
+    $user['discount_duration'] ?? '';
+
+$dashboardDiscountUsed =
+    (int)($user['discount_used'] ?? 0) === 1;
+
+$dashboardCanApplyDiscount = (
+    $dashboardDiscountActive &&
+    $dashboardDiscountValue > 0 &&
+    in_array($dashboardDiscountType, ['percentage', 'fixed'], true) &&
+    in_array($dashboardDiscountDuration, ['permanent', 'one_time'], true)
+);
+
+if (
+    $dashboardDiscountType === 'percentage' &&
+    $dashboardDiscountValue > 100
+) {
+    $dashboardCanApplyDiscount = false;
+}
+
+if (
+    $dashboardDiscountDuration === 'one_time' &&
+    $dashboardDiscountUsed
+) {
+    $dashboardCanApplyDiscount = false;
+}
+
+if ($dashboardCanApplyDiscount) {
+
+    if ($dashboardDiscountType === 'percentage') {
+
+        $dashboardDiscountAmount =
+            $packagePriceNumber * ($dashboardDiscountValue / 100);
+
+    } else {
+
+        $dashboardDiscountAmount = $dashboardDiscountValue;
+
+    }
+
+    $dashboardDiscountAmount = min(
+        $dashboardDiscountAmount,
+        $packagePriceNumber
+    );
+
+    $dashboardPayableAmount = (int)round(
+        $packagePriceNumber - $dashboardDiscountAmount
+    );
+
+    // Reflect the exact amount deducted after payment rounding.
+    $dashboardDiscountAmount = max(
+        0,
+        $packagePriceNumber - $dashboardPayableAmount
+    );
+}
+
+$dashboardOriginalPriceFormatted =
+    'KES ' . number_format($packagePriceNumber, 2);
+
+$dashboardDiscountFormatted =
+    'KES ' . number_format($dashboardDiscountAmount, 2);
+
+$dashboardPayableFormatted =
+    'KES ' . number_format($dashboardPayableAmount, 2);
+
+$planPrice = $dashboardDiscountAmount > 0
+    ? $dashboardPayableFormatted . ' / month'
+    : $dashboardOriginalPriceFormatted . ' / month';
 
 // formatted strings used in invoice modal
 $priceFormatted      = 'KES ' . number_format($packagePriceNumber);
@@ -715,11 +807,44 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-sm text-gray-500">Current Plan</h3>
-        <p class="text-xl font-bold"><?php echo htmlspecialchars($planSpeed); ?></p>
-        <p class="text-xs text-gray-400 mt-1"><?php echo htmlspecialchars($planPrice); ?></p>
-      </div>
+    <div class="bg-white p-4 rounded-xl shadow">
+    <h3 class="text-sm text-gray-500">Current Plan</h3>
+
+    <p class="text-xl font-bold">
+        <?php echo htmlspecialchars($planSpeed); ?>
+    </p>
+
+    <?php if ($dashboardDiscountAmount > 0): ?>
+
+        <p class="text-xs text-gray-400 mt-2">
+            Original Price:
+            <span class="line-through">
+                <?php echo $dashboardOriginalPriceFormatted; ?>
+            </span>
+        </p>
+
+        <p class="text-sm text-green-600 font-semibold mt-1">
+            Discount:
+            -<?php echo $dashboardDiscountFormatted; ?>
+        </p>
+
+        <p class="text-sm font-bold text-blue-700 mt-1">
+            Your Price:
+            <?php echo $dashboardPayableFormatted; ?> / month
+        </p>
+
+        <span class="inline-block mt-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+            DISCOUNT ACTIVE
+        </span>
+
+    <?php else: ?>
+
+        <p class="text-xs text-gray-400 mt-1">
+            <?php echo htmlspecialchars($planPrice); ?>
+        </p>
+
+    <?php endif; ?>
+</div>
       <div class="bg-white p-4 rounded-xl shadow">
         <h3 class="text-sm text-gray-500">Total Paid</h3>
         <p class="text-xl font-bold text-blue-700"><?php echo $displayTotalPaid; ?></p>
