@@ -1057,48 +1057,54 @@ if (!$hasPaid && $dashboardOverride === 'on') {
         </div>
       </div>
 
-      <div class="mt-6">
-      <tbody>
+     <div class="mt-6">
 
-    <tr class="border-t">
+    <table class="w-full border-collapse text-sm text-left">
 
-        <td class="px-4 py-2">
-            Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)
-        </td>
+        <tbody>
 
-        <td id="invoicePrice" class="px-4 py-2">
-            <?php echo $priceFormatted; ?>
-        </td>
+            <tr class="border-t">
 
-        <td class="hidden md:block px-4 py-2">
-            <?php echo $quantity; ?>
-        </td>
+                <td class="px-4 py-2">
+                    Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)
+                </td>
 
-        <td id="invoiceLineTotal" class="px-4 py-2 whitespace-nowrap">
-            <?php echo $priceFormatted; ?>
-        </td>
+                <td id="invoicePrice" class="px-4 py-2">
+                    <?php echo $priceFormatted; ?>
+                </td>
 
-    </tr>
+                <td class="hidden md:block px-4 py-2">
+                    <?php echo $quantity; ?>
+                </td>
 
-    <tr
-        id="invoiceDiscountRow"
-        class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
-    >
+                <td id="invoiceLineTotal" class="px-4 py-2 whitespace-nowrap">
+                    <?php echo $priceFormatted; ?>
+                </td>
 
-        <td colspan="3" class="px-4 py-2 text-green-700">
-            <span id="invoiceDiscountDescription">
-                <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-            </span>
-        </td>
+            </tr>
 
-        <td id="invoiceDiscountValue" class="px-4 py-2 text-green-700 whitespace-nowrap">
-            -<?php echo $discountFormatted; ?>
-        </td>
+            <tr
+                id="invoiceDiscountRow"
+                class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+            >
 
-    </tr>
+                <td colspan="3" class="px-4 py-2 text-green-700">
+                    <span id="invoiceDiscountDescription">
+                        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+                    </span>
+                </td>
 
-</tbody>
-      </div>
+                <td id="invoiceDiscountValue" class="px-4 py-2 text-green-700 whitespace-nowrap">
+                    -<?php echo $discountFormatted; ?>
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
 
       <div class="flex justify-between items-center mt-6 flex-wrap gap-4">
 
