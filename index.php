@@ -215,12 +215,41 @@ $planPrice = $dashboardDiscountAmount > 0
     ? $dashboardPayableFormatted . ' / month'
     : $dashboardOriginalPriceFormatted . ' / month';
 
-// formatted strings used in invoice modal
-$priceFormatted      = 'KES ' . number_format($packagePriceNumber);
-$quantity            = 1;
-$subtotal            = $packagePriceNumber * $quantity;
-$subtotalFormatted   = 'KES ' . number_format($subtotal, 2);
-$totalDueFormatted   = $subtotalFormatted;
+// ================================================
+// INVOICE DISCOUNT CALCULATION
+// ================================================
+
+$dashboardDiscountDescription = 'Customer Discount';
+
+if ($dashboardDiscountAmount > 0) {
+
+    if ($dashboardDiscountType === 'percentage') {
+
+        $dashboardDiscountDescription = rtrim(
+            rtrim(number_format($dashboardDiscountValue, 2, '.', ''), '0'),
+            '.'
+        ) . '% discount';
+
+    } else {
+
+        $dashboardDiscountDescription =
+            'KES ' . number_format($dashboardDiscountAmount, 2) . ' discount';
+    }
+}
+
+$priceFormatted = 'KES ' . number_format($packagePriceNumber, 2);
+
+$quantity = 1;
+
+$subtotal = $packagePriceNumber * $quantity;
+
+$subtotalFormatted = 'KES ' . number_format($subtotal, 2);
+
+$discountFormatted =
+    'KES ' . number_format($dashboardDiscountAmount, 2);
+
+$totalDueFormatted =
+    'KES ' . number_format($dashboardPayableAmount, 2);
 
 // Fetch the latest notice
 $notice_sql = "SELECT message, link FROM notices ORDER BY created_at DESC LIMIT 1";
@@ -278,10 +307,17 @@ $paidAmountNumber = floatval(
 );
 
 // Fetch payment history
-$sql = "SELECT transaction_id, amount, payment_date, status 
-        FROM payments 
+$sql = "SELECT
+            transaction_id,
+            amount,
+            original_amount,
+            discount_amount,
+            discount_description,
+            payment_date,
+            status
+        FROM payments
         WHERE user_id = ?
-        AND status = 'completed' 
+        AND status = 'completed'
         ORDER BY payment_date DESC";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $_SESSION['user_id']);
@@ -919,11 +955,18 @@ if (!$hasPaid && $dashboardOverride === 'on') {
         <!-- Invoice Column -->
                 <td class="py-2">
                   <?php if (!empty($payment['transaction_id'])): ?>
-                      <button 
-                        class="text-blue-600 hover:underline"
-                        onclick="viewInvoice('<?php echo $payment['transaction_id']; ?>','<?php echo $payment['payment_date']; ?>')">
-                        View
-                      </button>
+                    <button
+    class="text-blue-600 hover:underline"
+    onclick='viewInvoice(
+        <?php echo htmlspecialchars(json_encode((string)$payment['transaction_id']), ENT_QUOTES, 'UTF-8'); ?>,
+        <?php echo htmlspecialchars(json_encode((string)$payment['payment_date']), ENT_QUOTES, 'UTF-8'); ?>,
+        <?php echo htmlspecialchars(json_encode((float)$payment['amount']), ENT_QUOTES, 'UTF-8'); ?>,
+        <?php echo htmlspecialchars(json_encode((float)$payment['original_amount']), ENT_QUOTES, 'UTF-8'); ?>,
+        <?php echo htmlspecialchars(json_encode((float)$payment['discount_amount']), ENT_QUOTES, 'UTF-8'); ?>,
+        <?php echo htmlspecialchars(json_encode((string)($payment['discount_description'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>
+    )'>
+    View
+</button>
                       |
                      <button 
   class="text-green-600 hover:underline"
@@ -1015,36 +1058,86 @@ if (!$hasPaid && $dashboardOverride === 'on') {
       </div>
 
       <div class="mt-6">
-        <table class="w-full text-sm text-left border-collaps">
-          <thead>
-            <tr class="bg-gray-100 text-gray-600 uppercase text-xs">
-              <th class="px-4 py-2 font-semibold">Description</th>
-              <th class=" px-4 py-2 font-semibold">Price</th>
-              <th class="hidden md:block px-4 py-2 font-semibold">Quantity</th>
-              <th class="px-4 py-2 font-semibold">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="border-t">
-              <td class="px-4 py-2">Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)</td>
-              <td class="px-4 py-2"><?php echo $priceFormatted; ?></td> <!-- Price -->
-              <td class="hidden md:block px-4 py-2"><?php echo $quantity; ?></td>       <!-- Quantity -->
-              <td class="px-4 py-2 whitespace-nowrap"><?php echo $priceFormatted; ?></td> <!-- Total -->
-            </tr>
-          </tbody>
-        </table>
+      <tbody>
+
+    <tr class="border-t">
+
+        <td class="px-4 py-2">
+            Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)
+        </td>
+
+        <td id="invoicePrice" class="px-4 py-2">
+            <?php echo $priceFormatted; ?>
+        </td>
+
+        <td class="hidden md:block px-4 py-2">
+            <?php echo $quantity; ?>
+        </td>
+
+        <td id="invoiceLineTotal" class="px-4 py-2 whitespace-nowrap">
+            <?php echo $priceFormatted; ?>
+        </td>
+
+    </tr>
+
+    <tr
+        id="invoiceDiscountRow"
+        class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+    >
+
+        <td colspan="3" class="px-4 py-2 text-green-700">
+            <span id="invoiceDiscountDescription">
+                <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+            </span>
+        </td>
+
+        <td id="invoiceDiscountValue" class="px-4 py-2 text-green-700 whitespace-nowrap">
+            -<?php echo $discountFormatted; ?>
+        </td>
+
+    </tr>
+
+</tbody>
       </div>
 
       <div class="flex justify-between items-center mt-6 flex-wrap gap-4">
 
       <button id="payNowBtn" class="w-full md:w-auto bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded shadow bounce-hover">Pay Now</button>
          
-        <div class="hidden md:block bg-gray-100 p-4 rounded w-64 text-sm">
-          <div class="flex justify-between"><span>Subtotal:</span><span class="font-semibold"><?php echo $subtotalFormatted; ?></span></div>
-          <div class="flex justify-between mt-2 text-base font-bold text-orange-600">
-            <span id="totalLBL">Total Due:</span><span id="totalLBLVl"><?php echo $totalDueFormatted; ?></span>
-          </div>
-        </div>
+      <div class="hidden md:block bg-gray-100 p-4 rounded w-64 text-sm">
+
+    <div class="flex justify-between">
+        <span>Subtotal:</span>
+
+        <span id="subtotalLBLVl" class="font-semibold">
+            <?php echo $subtotalFormatted; ?>
+        </span>
+    </div>
+
+    <div
+        id="invoiceDiscountSummary"
+        class="<?php echo $dashboardDiscountAmount > 0 ? 'flex' : 'hidden'; ?> justify-between mt-2 text-green-700"
+    >
+
+        <span>Discount:</span>
+
+        <span id="invoiceDiscountSummaryValue">
+            -<?php echo $discountFormatted; ?>
+        </span>
+
+    </div>
+
+    <div class="flex justify-between mt-2 text-base font-bold text-orange-600">
+
+        <span id="totalLBL">Total Due:</span>
+
+        <span id="totalLBLVl">
+            <?php echo $totalDueFormatted; ?>
+        </span>
+
+    </div>
+
+</div>
       </div>
 
       <div class="mt-6 text-center text-sm text-gray-600">
@@ -1857,9 +1950,73 @@ if (days > 0) {
     }
   });
 
-function viewInvoice(invoiceNumber, paymentDate) {
+function viewInvoice(
+    invoiceNumber,
+    paymentDate,
+    amount,
+    originalAmount,
+    discountAmount,
+    discountDescription
+) {
   // Set invoice number
   document.getElementById("invoiceNumber").innerText = invoiceNumber; 
+  // ================================================
+// LOAD HISTORICAL PAYMENT DISCOUNT DETAILS
+// ================================================
+
+const money = value =>
+    'KES ' + Number(value).toLocaleString('en-KE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+const paidAmount = Number(amount) || 0;
+
+let original = Number(originalAmount) || 0;
+let discount = Number(discountAmount) || 0;
+
+// Older payments may not have discount snapshots.
+if (original <= 0) {
+    original = paidAmount;
+    discount = 0;
+}
+
+discount = Math.max(0, Math.min(discount, original));
+
+// Original package price
+document.getElementById("invoicePrice").innerText =
+    money(original);
+
+document.getElementById("invoiceLineTotal").innerText =
+    money(original);
+
+// Subtotal
+document.getElementById("subtotalLBLVl").innerText =
+    money(original);
+
+// Discount
+document.getElementById("invoiceDiscountValue").innerText =
+    '-' + money(discount);
+
+document.getElementById("invoiceDiscountSummaryValue").innerText =
+    '-' + money(discount);
+
+document.getElementById("invoiceDiscountDescription").innerText =
+    discountDescription || 'Customer Discount';
+
+// Show or hide discount rows
+document.getElementById("invoiceDiscountRow")
+    .classList.toggle("hidden", discount <= 0);
+
+document.getElementById("invoiceDiscountSummary")
+    .classList.toggle("hidden", discount <= 0);
+
+document.getElementById("invoiceDiscountSummary")
+    .classList.toggle("flex", discount > 0);
+
+// Actual amount received
+document.getElementById("totalLBLVl").innerText =
+    money(paidAmount);
 document.getElementById("changeRec").innerText = "M-pesa REF:";
 document.getElementById("changeRecWord").innerText = "";
 document.getElementById("paidStamp").classList.remove("hidden");
