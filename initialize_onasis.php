@@ -328,6 +328,25 @@ if ($discountCanApply) {
 // Final amount sent to ZetuPay.
 $amount = (int)round($originalAmount - $discountAmount);
 
+// Save the exact discount applied to this payment.
+$appliedDiscountAmount = max(0, $originalAmount - $amount);
+
+$discountDescription = null;
+
+if ($appliedDiscountAmount > 0) {
+
+    if ($discountType === 'percentage') {
+        $discountDescription = rtrim(
+            rtrim(number_format($discountValue, 2, '.', ''), '0'),
+            '.'
+        ) . '% discount';
+    } else {
+        $discountDescription = 'KES ' .
+            number_format($appliedDiscountAmount, 2) .
+            ' discount';
+    }
+}
+
 // Validate final amount.
 if ($amount < 1 || $amount > 250000) {
 
@@ -407,24 +426,31 @@ if ($discountOneTime === 1) {
 $reference = "DLINK-" . $user['id'] . "-" . time();
 
 /* SAVE PENDING PAYMENT */
+
 $insert = $conn->prepare("
     INSERT INTO payments
     (
         user_id,
         reference,
         amount,
+        original_amount,
+        discount_amount,
+        discount_description,
         discount_one_time,
         invoice_number,
         status
     )
-    VALUES (?, ?, ?, ?, ?, 'pending')
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
 ");
 
 $insert->bind_param(
-    "isdis",
+    "isdddsis",
     $user_id,
     $reference,
     $amount,
+    $originalAmount,
+    $appliedDiscountAmount,
+    $discountDescription,
     $discountOneTime,
     $invoiceNumber
 );
@@ -436,7 +462,6 @@ if (!$insert->execute()) {
     ]);
     exit;
 }
-
 /* ZETUPAY REQUEST */
 $data = [
     "phoneNumber" => $phone,
