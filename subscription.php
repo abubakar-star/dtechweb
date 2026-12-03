@@ -763,27 +763,32 @@ $conn->close();
                 <td class="px-4 py-2 whitespace-nowrap" id="invoiceTotal"><?php echo $priceFormatted; ?></td>
               </tr>
 
-              <!-- DISCOUNT ROW -->
+              <!-- RESPONSIVE DISCOUNT ROW -->
 <tr
     id="invoiceDiscountRow"
     class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
 >
+    <td colspan="4" class="px-2 sm:px-4 py-3">
 
-    <td colspan="3" class="px-4 py-2 text-green-700">
+        <div class="flex justify-between items-center gap-2 w-full">
 
-        <span id="invoiceDiscountDescription">
-            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-        </span>
+            <span
+                id="invoiceDiscountDescription"
+                class="text-green-700 font-semibold text-sm min-w-0"
+            >
+                <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+            </span>
+
+            <span
+                id="invoiceDiscountValue"
+                class="text-green-700 font-bold text-sm whitespace-nowrap shrink-0"
+            >
+                -<?php echo $dashboardDiscountFormatted; ?>
+            </span>
+
+        </div>
 
     </td>
-
-    <td id="invoiceDiscountValue"
-        class="px-4 py-2 text-green-700 whitespace-nowrap">
-
-        -<?php echo $dashboardDiscountFormatted; ?>
-
-    </td>
-
 </tr>
 
 <?php foreach ($extraCharges as $charge): ?>
