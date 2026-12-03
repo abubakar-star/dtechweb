@@ -752,7 +752,7 @@ $conn->close();
                 <th class="px-4 py-2 font-semibold">Description</th>
                 <th class="px-4 py-2 font-semibold">Price</th>
               <th class="px-4 py-2 font-semibold hidden md:table-cell">Quantity</th>
-                <th class="px-4 py-2 font-semibold">Total</th>
+                <th class="px-4 py-2 font-semibold text-right">Total</th>
               </tr>
             </thead>
            <tbody>
@@ -760,34 +760,54 @@ $conn->close();
                 <td class="px-4 py-2" id="invoiceDescription">Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)</td>
                 <td class="px-4 py-2" id="invoicePrice"><?php echo $priceFormatted; ?></td>
                <td class="hidden md:table-cell px-4 py-2"><?php echo $quantity; ?></td>
-                <td class="px-4 py-2 whitespace-nowrap" id="invoiceTotal"><?php echo $priceFormatted; ?></td>
+                <td class="px-4 py-2 whitespace-nowrap text-right" id="invoiceTotal"><?php echo $priceFormatted; ?></td>
               </tr>
 
-              <!-- RESPONSIVE DISCOUNT ROW -->
+              <!-- DESKTOP DISCOUNT ROW -->
 <tr
-    id="invoiceDiscountRow"
-    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+    id="invoiceDiscountRowDesktop"
+    class="border-t hidden md:table-row <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
 >
-    <td colspan="4" class="px-2 sm:px-4 py-3">
+    <td colspan="3" class="px-4 py-3 text-right">
+        <span
+            id="invoiceDiscountDescriptionDesktop"
+            class="text-green-700 font-semibold text-sm"
+        >
+            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+        </span>
+    </td>
 
-        <div class="flex justify-between items-center gap-2 w-full">
+    <td class="px-4 py-3 text-right whitespace-nowrap">
+        <span
+            id="invoiceDiscountValueDesktop"
+            class="text-green-700 font-bold text-sm"
+        >
+            -<?php echo $dashboardDiscountFormatted; ?>
+        </span>
+    </td>
+</tr>
 
-            <span
-                id="invoiceDiscountDescription"
-                class="text-green-700 font-semibold text-sm min-w-0"
-            >
-                <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-            </span>
+<!-- MOBILE DISCOUNT ROW -->
+<tr
+    id="invoiceDiscountRowMobile"
+    class="border-t md:hidden <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+>
+    <td colspan="2" class="px-2 py-3 text-right">
+        <span
+            id="invoiceDiscountDescriptionMobile"
+            class="text-green-700 font-semibold text-sm"
+        >
+            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+        </span>
+    </td>
 
-            <span
-                id="invoiceDiscountValue"
-                class="text-green-700 font-bold text-sm whitespace-nowrap shrink-0"
-            >
-                -<?php echo $dashboardDiscountFormatted; ?>
-            </span>
-
-        </div>
-
+    <td class="px-2 py-3 text-right whitespace-nowrap">
+        <span
+            id="invoiceDiscountValueMobile"
+            class="text-green-700 font-bold text-sm"
+        >
+            -<?php echo $dashboardDiscountFormatted; ?>
+        </span>
     </td>
 </tr>
 
@@ -1368,20 +1388,23 @@ const currentPackageId = <?php echo json_encode($userPackageId); ?>;
   const subtotalSpan = document.getElementById('subtotal');
   const totalDueSpan = document.getElementById('totalDue');
 
-  const invoiceDiscountRow =
-    document.getElementById('invoiceDiscountRow');
+const invoiceDiscountRowDesktop =
+    document.getElementById('invoiceDiscountRowDesktop');
 
-const invoiceDiscountDescription =
-    document.getElementById('invoiceDiscountDescription');
+const invoiceDiscountRowMobile =
+    document.getElementById('invoiceDiscountRowMobile');
 
-const invoiceDiscountValue =
-    document.getElementById('invoiceDiscountValue');
+const invoiceDiscountDescriptionDesktop =
+    document.getElementById('invoiceDiscountDescriptionDesktop');
 
-    const invoiceDiscountSummary =
-    document.getElementById('invoiceDiscountSummary');
+const invoiceDiscountDescriptionMobile =
+    document.getElementById('invoiceDiscountDescriptionMobile');
 
-const invoiceDiscountSummaryValue =
-    document.getElementById('invoiceDiscountSummaryValue');
+const invoiceDiscountValueDesktop =
+    document.getElementById('invoiceDiscountValueDesktop');
+
+const invoiceDiscountValueMobile =
+    document.getElementById('invoiceDiscountValueMobile');
 
 const customerDiscountType =
     <?php echo json_encode($dashboardDiscountType); ?>;
@@ -1619,41 +1642,40 @@ if (
 // =================================
 // UPDATE INVOICE DISCOUNT ROW
 // =================================
-
 if (discountAmount > 0) {
 
-    invoiceDiscountRow.classList.remove('hidden');
+    invoiceDiscountRowDesktop.classList.remove('hidden');
+    invoiceDiscountRowMobile.classList.remove('hidden');
 
-    let description = 'Customer Discount';
+    let discountDescription = 'Customer Discount';
 
     if (customerDiscountType === 'percentage') {
-
-        description =
-            Number(customerDiscountValue)
-            .toString() + '% discount';
-
+        discountDescription =
+            Number(customerDiscountValue).toString() + '% discount';
     } else {
-
-        description =
+        discountDescription =
             'KES ' + discountAmount.toFixed(2) + ' discount';
-
     }
 
-    invoiceDiscountDescription.textContent = description;
-
-    invoiceDiscountValue.textContent =
+    const discountText =
         '-KES ' + discountAmount.toFixed(2);
 
-        invoiceDiscountSummary.classList.remove('hidden');
+    invoiceDiscountDescriptionDesktop.textContent = discountDescription;
+    invoiceDiscountDescriptionMobile.textContent = discountDescription;
 
-invoiceDiscountSummaryValue.textContent =
-    '-KES ' + discountAmount.toFixed(2);
+    invoiceDiscountValueDesktop.textContent = discountText;
+    invoiceDiscountValueMobile.textContent = discountText;
+
+    invoiceDiscountSummary.classList.remove('hidden');
+
+    invoiceDiscountSummaryValue.textContent = discountText;
 
 } else {
 
-    invoiceDiscountRow.classList.add('hidden');
-    invoiceDiscountSummary.classList.add('hidden');
+    invoiceDiscountRowDesktop.classList.add('hidden');
+    invoiceDiscountRowMobile.classList.add('hidden');
 
+    invoiceDiscountSummary.classList.add('hidden');
 }
 
 // =================================
