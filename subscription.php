@@ -751,7 +751,7 @@ $conn->close();
               <tr class="bg-gray-100 text-gray-600 uppercase text-xs">
                 <th class="px-4 py-2 font-semibold">Description</th>
                 <th class="px-4 py-2 font-semibold">Price</th>
-              <th class="px-4 py-2 font-semibold hidden md:block">Quantity</th>
+              <th class="px-4 py-2 font-semibold hidden md:table-cell">Quantity</th>
                 <th class="px-4 py-2 font-semibold">Total</th>
               </tr>
             </thead>
@@ -759,7 +759,7 @@ $conn->close();
      <tr class="border-t subscription-row">
                 <td class="px-4 py-2" id="invoiceDescription">Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)</td>
                 <td class="px-4 py-2" id="invoicePrice"><?php echo $priceFormatted; ?></td>
-               <td class="hidden md:block px-4 py-2"><?php echo $quantity; ?></td>
+               <td class="hidden md:table-cell px-4 py-2"><?php echo $quantity; ?></td>
                 <td class="px-4 py-2 whitespace-nowrap" id="invoiceTotal"><?php echo $priceFormatted; ?></td>
               </tr>
 
@@ -804,9 +804,9 @@ $conn->close();
         KES <?php echo number_format($charge['amount'], 2); ?>
     </td>
 
-    <td class="hidden md:block px-4 py-2">
-        1
-    </td>
+    <td class="hidden md:table-cell px-4 py-2">
+    1
+</td>
 
     <td class="px-4 py-2 whitespace-nowrap">
         KES <?php echo number_format($charge['amount'], 2); ?>
