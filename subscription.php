@@ -785,6 +785,27 @@ $conn->close();
 
 </tr>
 
+<!-- CUSTOMER DISCOUNT -->
+<tr
+    id="invoiceDiscountRow"
+    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+>
+    <td colspan="3" class="px-4 py-2 text-green-700">
+
+        <span id="invoiceDiscountDescription">
+            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+        </span>
+
+    </td>
+
+    <td id="invoiceDiscountValue"
+        class="px-4 py-2 text-green-700 whitespace-nowrap">
+
+        -<?php echo $discountFormatted; ?>
+
+    </td>
+</tr>
+
 <?php foreach ($extraCharges as $charge): ?>
   <tr
     class="border-t font-semibold extra-charge-row"
