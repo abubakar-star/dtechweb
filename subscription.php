@@ -139,7 +139,20 @@ if (!$pkg_result) {
     }
 }
 
-$sql = "SELECT first_name, last_name, phone_number, email FROM users WHERE id = ?";
+$sql = "
+    SELECT
+        first_name,
+        last_name,
+        phone_number,
+        email,
+        discount_type,
+        discount_value,
+        discount_active,
+        discount_duration,
+        discount_used
+    FROM users
+    WHERE id = ?
+";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $_SESSION['user_id']);
 $stmt->execute();
@@ -217,13 +230,124 @@ if (!empty($user) && isset($user['price']) && is_numeric($user['price'])) {
     $packagePriceNumber = (float) $user['price'];
 }
 
-// formatted strings used in invoice modal
-$priceFormatted      = 'KES ' . number_format($packagePriceNumber, 2);
-$quantity            = 1;
-$subtotal            = $packagePriceNumber * $quantity;
-$totalDue = $subtotal + $totalExtraCharges;
-$subtotalFormatted   = 'KES ' . number_format($subtotal, 2);
-$totalDueFormatted = 'KES ' . number_format($totalDue, 2);
+// ================================================
+// SUBSCRIPTION INVOICE DISCOUNT CALCULATION
+// SAME LOGIC AS INDEX.PHP
+// ================================================
+
+$dashboardDiscountAmount = 0;
+$dashboardPayableAmount = $packagePriceNumber;
+
+$dashboardDiscountActive =
+    (int)($user['discount_active'] ?? 0) === 1;
+
+$dashboardDiscountType =
+    $user['discount_type'] ?? '';
+
+$dashboardDiscountValue =
+    (float)($user['discount_value'] ?? 0);
+
+$dashboardDiscountDuration =
+    $user['discount_duration'] ?? '';
+
+$dashboardDiscountUsed =
+    (int)($user['discount_used'] ?? 0) === 1;
+
+$dashboardCanApplyDiscount = (
+    $dashboardDiscountActive &&
+    $dashboardDiscountValue > 0 &&
+    in_array($dashboardDiscountType, ['percentage', 'fixed'], true) &&
+    in_array($dashboardDiscountDuration, ['permanent', 'one_time'], true)
+);
+
+if (
+    $dashboardDiscountType === 'percentage' &&
+    $dashboardDiscountValue > 100
+) {
+    $dashboardCanApplyDiscount = false;
+}
+
+if (
+    $dashboardDiscountDuration === 'one_time' &&
+    $dashboardDiscountUsed
+) {
+    $dashboardCanApplyDiscount = false;
+}
+
+if ($dashboardCanApplyDiscount) {
+
+    if ($dashboardDiscountType === 'percentage') {
+
+        $dashboardDiscountAmount =
+            $packagePriceNumber * ($dashboardDiscountValue / 100);
+
+    } else {
+
+        $dashboardDiscountAmount = $dashboardDiscountValue;
+
+    }
+
+    $dashboardDiscountAmount = min(
+        $dashboardDiscountAmount,
+        $packagePriceNumber
+    );
+
+    $dashboardPayableAmount = (int)round(
+        $packagePriceNumber - $dashboardDiscountAmount
+    );
+
+    $dashboardDiscountAmount = max(
+        0,
+        $packagePriceNumber - $dashboardPayableAmount
+    );
+}
+
+// FORMATTING
+
+$dashboardOriginalPriceFormatted =
+    'KES ' . number_format($packagePriceNumber, 2);
+
+$dashboardDiscountFormatted =
+    'KES ' . number_format($dashboardDiscountAmount, 2);
+
+$dashboardPayableFormatted =
+    'KES ' . number_format($dashboardPayableAmount, 2);
+
+// DISCOUNT DESCRIPTION
+
+$dashboardDiscountDescription = 'Customer Discount';
+
+if ($dashboardDiscountAmount > 0) {
+
+    if ($dashboardDiscountType === 'percentage') {
+
+        $dashboardDiscountDescription = rtrim(
+            rtrim(number_format($dashboardDiscountValue, 2, '.', ''), '0'),
+            '.'
+        ) . '% discount';
+
+    } else {
+
+        $dashboardDiscountDescription =
+            'KES ' . number_format($dashboardDiscountAmount, 2) . ' discount';
+    }
+}
+
+// INVOICE TOTALS
+
+$priceFormatted = $dashboardOriginalPriceFormatted;
+
+$quantity = 1;
+
+$subtotal = $packagePriceNumber * $quantity;
+
+$totalDue = $dashboardPayableAmount + $totalExtraCharges;
+
+$subtotalFormatted =
+    'KES ' . number_format($subtotal, 2);
+
+$totalDueFormatted =
+    'KES ' . number_format($totalDue, 2);
 
 $sql = "SELECT first_name FROM users WHERE id = ?";
 $stmt = $conn->prepare($sql);
@@ -637,6 +761,29 @@ $conn->close();
                <td class="hidden md:block px-4 py-2"><?php echo $quantity; ?></td>
                 <td class="px-4 py-2 whitespace-nowrap" id="invoiceTotal"><?php echo $priceFormatted; ?></td>
               </tr>
+
+              <!-- DISCOUNT ROW -->
+<tr
+    id="invoiceDiscountRow"
+    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+>
+
+    <td colspan="3" class="px-4 py-2 text-green-700">
+
+        <span id="invoiceDiscountDescription">
+            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+        </span>
+
+    </td>
+
+    <td id="invoiceDiscountValue"
+        class="px-4 py-2 text-green-700 whitespace-nowrap">
+
+        -<?php echo $dashboardDiscountFormatted; ?>
+
+    </td>
+
+</tr>
 
 <?php foreach ($extraCharges as $charge): ?>
   <tr
@@ -1204,6 +1351,28 @@ const currentPackageId = <?php echo json_encode($userPackageId); ?>;
   const invoiceTotal = document.getElementById('invoiceTotal');
   const subtotalSpan = document.getElementById('subtotal');
   const totalDueSpan = document.getElementById('totalDue');
+
+  const invoiceDiscountRow =
+    document.getElementById('invoiceDiscountRow');
+
+const invoiceDiscountDescription =
+    document.getElementById('invoiceDiscountDescription');
+
+const invoiceDiscountValue =
+    document.getElementById('invoiceDiscountValue');
+
+const customerDiscountType =
+    <?php echo json_encode($dashboardDiscountType); ?>;
+
+const customerDiscountValue =
+    <?php echo json_encode($dashboardDiscountValue); ?>;
+
+const customerDiscountActive =
+    <?php echo json_encode($dashboardCanApplyDiscount); ?>;
+
+const customerDiscountDuration =
+    <?php echo json_encode($dashboardDiscountDuration); ?>;
+
   const invoiceStatus = document.getElementById('invoiceStatus');
   const closeInvoiceBtn = invoiceModal.querySelector('.closeBtn');
   const downloadInvoiceBtn = document.getElementById('downloadInvoiceBtn');
@@ -1380,21 +1549,107 @@ updatePlanBtn.addEventListener('click', () => {
 
 
 // Convert selected plan price to number
-const planAmount = parseFloat(price.replace(/[^0-9.]/g, '')) || 0;
+const planAmount =
+    parseFloat(price.replace(/[^0-9.]/g, '')) || 0;
 
-// PHP → JS installation fee
-const installationFee = <?php echo json_encode($installationFee); ?>;
+// Installation fee
+const installationFee =
+    <?php echo json_encode($installationFee); ?>;
 
-// Calculate totals
+// =================================
+// APPLY CUSTOMER DISCOUNT
+// =================================
+
+let discountAmount = 0;
+let payableAmount = planAmount;
+
+if (
+    customerDiscountActive &&
+    customerDiscountValue > 0
+) {
+
+    if (customerDiscountType === 'percentage') {
+
+        discountAmount =
+            planAmount * (customerDiscountValue / 100);
+
+    } else if (customerDiscountType === 'fixed') {
+
+        discountAmount = customerDiscountValue;
+
+    }
+
+    discountAmount = Math.min(
+        discountAmount,
+        planAmount
+    );
+
+    payableAmount = Math.round(
+        planAmount - discountAmount
+    );
+
+    discountAmount = Math.max(
+        0,
+        planAmount - payableAmount
+    );
+}
+
+// =================================
+// UPDATE INVOICE DISCOUNT ROW
+// =================================
+
+if (discountAmount > 0) {
+
+    invoiceDiscountRow.classList.remove('hidden');
+
+    let description = 'Customer Discount';
+
+    if (customerDiscountType === 'percentage') {
+
+        description =
+            Number(customerDiscountValue)
+            .toString() + '% discount';
+
+    } else {
+
+        description =
+            'KES ' + discountAmount.toFixed(2) + ' discount';
+
+    }
+
+    invoiceDiscountDescription.textContent = description;
+
+    invoiceDiscountValue.textContent =
+        '-KES ' + discountAmount.toFixed(2);
+
+} else {
+
+    invoiceDiscountRow.classList.add('hidden');
+
+}
+
+// =================================
+// UPDATE INVOICE TOTALS
+// =================================
+
 const subtotal = planAmount;
-const totalDue = subtotal + installationFee;
+
+const totalDue =
+    payableAmount + installationFee + <?php echo json_encode($totalExtraCharges); ?>;
 
 
   invoiceDescription.textContent = "Package Subscription " +"("+ description +")";
-  invoicePrice.textContent = price;
-  invoiceTotal.textContent = price;
-subtotalSpan.textContent = `Ksh ${subtotal.toFixed(2)}`;
-totalDueSpan.textContent = `Ksh ${totalDue.toFixed(2)}`;
+  invoicePrice.textContent =
+    'KES ' + planAmount.toFixed(2);
+
+invoiceTotal.textContent =
+    'KES ' + planAmount.toFixed(2);
+
+subtotalSpan.textContent =
+    'KES ' + subtotal.toFixed(2);
+
+totalDueSpan.textContent =
+    'KES ' + totalDue.toFixed(2);
   invoiceStatus.textContent = "UPGRADE";
   invoiceStatus.className = "bg-yellow-200 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold";
 
