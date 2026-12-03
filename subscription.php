@@ -788,30 +788,7 @@ $conn->close();
     </td>
 </tr>
 
-<!-- MOBILE DISCOUNT ROW -->
-<!-- DISCOUNT ROW -->
-<tr
-    id="invoiceDiscountRow"
-    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
->
-    <!-- Description column -->
-    <td class="px-4 py-3 text-green-700 font-semibold text-sm"
-        id="invoiceDiscountDescription">
-        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-    </td>
 
-    <!-- Price column -->
-    <td class="px-4 py-3"></td>
-
-    <!-- Quantity column (hidden on mobile) -->
-    <td class="hidden md:table-cell px-4 py-3"></td>
-
-    <!-- Total column -->
-    <td class="px-4 py-3 text-right whitespace-nowrap text-green-700 font-bold text-sm"
-        id="invoiceDiscountValue">
-        -<?php echo $dashboardDiscountFormatted; ?>
-    </td>
-</tr>
 
 <?php foreach ($extraCharges as $charge): ?>
   <tr
