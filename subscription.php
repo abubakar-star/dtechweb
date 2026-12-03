@@ -843,6 +843,16 @@ Pay Now
 <div class="hidden md:block bg-gray-100 p-4 rounded w-64 text-sm">
             <div class="flex justify-between"><span>Subtotal:</span><span class="font-semibold" id="subtotal"><?php echo $subtotalFormatted; ?></span></div>
             <div class="flex justify-between mt-2 text-base font-bold text-orange-600">
+              <div
+    id="invoiceDiscountSummary"
+    class="<?php echo $dashboardDiscountAmount > 0 ? 'flex' : 'hidden'; ?> justify-between mt-2 text-green-700"
+>
+    <span>Discount:</span>
+
+    <span id="invoiceDiscountSummaryValue">
+        -<?php echo $discountFormatted; ?>
+    </span>
+</div>
               <span>Total Due:</span><span id="totalDue"><?php echo $totalDueFormatted; ?></span>
             </div>
           </div>
