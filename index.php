@@ -1061,48 +1061,80 @@ if (!$hasPaid && $dashboardOverride === 'on') {
 
     <table class="w-full border-collapse text-sm text-left">
 
-        <tbody>
+    <!-- INVOICE TABLE HEADINGS -->
+    <thead>
+        <tr class="bg-gray-100 text-gray-600 uppercase text-xs">
 
-            <tr class="border-t">
+            <th class="px-4 py-2 font-semibold">
+                Description
+            </th>
 
-                <td class="px-4 py-2">
-                    Package Subscription (<?php echo htmlspecialchars($planSpeed); ?>)
-                </td>
+            <th class="px-4 py-2 font-semibold">
+                Price
+            </th>
 
-                <td id="invoicePrice" class="px-4 py-2">
-                    <?php echo $priceFormatted; ?>
-                </td>
+            <th class="hidden md:table-cell px-4 py-2 font-semibold">
+                Quantity
+            </th>
 
-                <td class="hidden md:block px-4 py-2">
-                    <?php echo $quantity; ?>
-                </td>
+            <th class="px-4 py-2 font-semibold">
+                Total
+            </th>
 
-                <td id="invoiceLineTotal" class="px-4 py-2 whitespace-nowrap">
-                    <?php echo $priceFormatted; ?>
-                </td>
+        </tr>
+    </thead>
 
-            </tr>
+    <tbody>
 
-            <tr
-                id="invoiceDiscountRow"
-                class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
-            >
+        <!-- PACKAGE SUBSCRIPTION -->
+        <tr class="border-t">
 
-                <td colspan="3" class="px-4 py-2 text-green-700">
-                    <span id="invoiceDiscountDescription">
-                        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-                    </span>
-                </td>
+            <td class="px-4 py-2">
+                Package Subscription
+                (<?php echo htmlspecialchars($planSpeed); ?>)
+            </td>
 
-                <td id="invoiceDiscountValue" class="px-4 py-2 text-green-700 whitespace-nowrap">
-                    -<?php echo $discountFormatted; ?>
-                </td>
+            <td id="invoicePrice" class="px-4 py-2">
+                <?php echo $priceFormatted; ?>
+            </td>
 
-            </tr>
+            <td class="hidden md:table-cell px-4 py-2">
+                <?php echo $quantity; ?>
+            </td>
 
-        </tbody>
+            <td id="invoiceLineTotal"
+                class="px-4 py-2 whitespace-nowrap">
+                <?php echo $priceFormatted; ?>
+            </td>
 
-    </table>
+        </tr>
+
+        <!-- DISCOUNT ROW -->
+        <tr
+            id="invoiceDiscountRow"
+            class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+        >
+
+            <td colspan="3" class="px-4 py-2 text-green-700">
+
+                <span id="invoiceDiscountDescription">
+                    <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+                </span>
+
+            </td>
+
+            <td id="invoiceDiscountValue"
+                class="px-4 py-2 text-green-700 whitespace-nowrap">
+
+                -<?php echo $discountFormatted; ?>
+
+            </td>
+
+        </tr>
+
+    </tbody>
+
+</table>
 
 </div>
 
