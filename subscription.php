@@ -764,50 +764,52 @@ $conn->close();
               </tr>
 
               <!-- DESKTOP DISCOUNT ROW -->
+<!-- DISCOUNT ROW -->
 <tr
-    id="invoiceDiscountRowDesktop"
-    class="border-t hidden md:table-row <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+    id="invoiceDiscountRow"
+    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
 >
-    <td colspan="3" class="px-4 py-3 text-right">
-        <span
-            id="invoiceDiscountDescriptionDesktop"
-            class="text-green-700 font-semibold text-sm"
-        >
-            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-        </span>
+    <!-- Description column -->
+    <td class="px-4 py-3 text-green-700 font-semibold text-sm"
+        id="invoiceDiscountDescription">
+        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
     </td>
 
-    <td class="px-4 py-3 text-right whitespace-nowrap">
-        <span
-            id="invoiceDiscountValueDesktop"
-            class="text-green-700 font-bold text-sm"
-        >
-            -<?php echo $dashboardDiscountFormatted; ?>
-        </span>
+    <!-- Price column -->
+    <td class="px-4 py-3"></td>
+
+    <!-- Quantity column (hidden on mobile) -->
+    <td class="hidden md:table-cell px-4 py-3"></td>
+
+    <!-- Total column -->
+    <td class="px-4 py-3 text-right whitespace-nowrap text-green-700 font-bold text-sm"
+        id="invoiceDiscountValue">
+        -<?php echo $dashboardDiscountFormatted; ?>
     </td>
 </tr>
 
 <!-- MOBILE DISCOUNT ROW -->
+<!-- DISCOUNT ROW -->
 <tr
-    id="invoiceDiscountRowMobile"
-    class="border-t md:hidden <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+    id="invoiceDiscountRow"
+    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
 >
-    <td colspan="2" class="px-2 py-3 text-right">
-        <span
-            id="invoiceDiscountDescriptionMobile"
-            class="text-green-700 font-semibold text-sm"
-        >
-            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-        </span>
+    <!-- Description column -->
+    <td class="px-4 py-3 text-green-700 font-semibold text-sm"
+        id="invoiceDiscountDescription">
+        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
     </td>
 
-    <td class="px-2 py-3 text-right whitespace-nowrap">
-        <span
-            id="invoiceDiscountValueMobile"
-            class="text-green-700 font-bold text-sm"
-        >
-            -<?php echo $dashboardDiscountFormatted; ?>
-        </span>
+    <!-- Price column -->
+    <td class="px-4 py-3"></td>
+
+    <!-- Quantity column (hidden on mobile) -->
+    <td class="hidden md:table-cell px-4 py-3"></td>
+
+    <!-- Total column -->
+    <td class="px-4 py-3 text-right whitespace-nowrap text-green-700 font-bold text-sm"
+        id="invoiceDiscountValue">
+        -<?php echo $dashboardDiscountFormatted; ?>
     </td>
 </tr>
 
@@ -1388,23 +1390,14 @@ const currentPackageId = <?php echo json_encode($userPackageId); ?>;
   const subtotalSpan = document.getElementById('subtotal');
   const totalDueSpan = document.getElementById('totalDue');
 
-const invoiceDiscountRowDesktop =
-    document.getElementById('invoiceDiscountRowDesktop');
+const invoiceDiscountRow =
+    document.getElementById('invoiceDiscountRow');
 
-const invoiceDiscountRowMobile =
-    document.getElementById('invoiceDiscountRowMobile');
+const invoiceDiscountDescription =
+    document.getElementById('invoiceDiscountDescription');
 
-const invoiceDiscountDescriptionDesktop =
-    document.getElementById('invoiceDiscountDescriptionDesktop');
-
-const invoiceDiscountDescriptionMobile =
-    document.getElementById('invoiceDiscountDescriptionMobile');
-
-const invoiceDiscountValueDesktop =
-    document.getElementById('invoiceDiscountValueDesktop');
-
-const invoiceDiscountValueMobile =
-    document.getElementById('invoiceDiscountValueMobile');
+const invoiceDiscountValue =
+    document.getElementById('invoiceDiscountValue');
 
 const customerDiscountType =
     <?php echo json_encode($dashboardDiscountType); ?>;
@@ -1642,10 +1635,10 @@ if (
 // =================================
 // UPDATE INVOICE DISCOUNT ROW
 // =================================
+
 if (discountAmount > 0) {
 
-    invoiceDiscountRowDesktop.classList.remove('hidden');
-    invoiceDiscountRowMobile.classList.remove('hidden');
+    invoiceDiscountRow.classList.remove('hidden');
 
     let discountDescription = 'Customer Discount';
 
@@ -1660,24 +1653,18 @@ if (discountAmount > 0) {
     const discountText =
         '-KES ' + discountAmount.toFixed(2);
 
-    invoiceDiscountDescriptionDesktop.textContent = discountDescription;
-    invoiceDiscountDescriptionMobile.textContent = discountDescription;
-
-    invoiceDiscountValueDesktop.textContent = discountText;
-    invoiceDiscountValueMobile.textContent = discountText;
+    invoiceDiscountDescription.textContent = discountDescription;
+    invoiceDiscountValue.textContent = discountText;
 
     invoiceDiscountSummary.classList.remove('hidden');
-
     invoiceDiscountSummaryValue.textContent = discountText;
 
 } else {
 
-    invoiceDiscountRowDesktop.classList.add('hidden');
-    invoiceDiscountRowMobile.classList.add('hidden');
-
+    invoiceDiscountRow.classList.add('hidden');
     invoiceDiscountSummary.classList.add('hidden');
-}
 
+}
 // =================================
 // UPDATE INVOICE TOTALS
 // =================================
