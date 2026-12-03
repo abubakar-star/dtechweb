@@ -224,10 +224,11 @@ $planSpeed  = $user['speed'] ?? 'N/A';
 $expiryDate = $user['Expiry'] ?? null;
 $planPrice  = isset($user['price']) ? 'KES ' . number_format($user['price'], 2) . ' / month' : 'N/A';
 
-// ensure $user exists and extract numeric package price
+// Get the actual current package price
 $packagePriceNumber = 0.00;
-if (!empty($user) && isset($user['price']) && is_numeric($user['price'])) {
-    $packagePriceNumber = (float) $user['price'];
+
+if (isset($subscription['price']) && is_numeric($subscription['price'])) {
+    $packagePriceNumber = (float) $subscription['price'];
 }
 
 // ================================================
@@ -354,9 +355,9 @@ $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $_SESSION['user_id']);
 $stmt->execute();
 $result = $stmt->get_result();
-$user = $result->fetch_assoc();
+$firstNameData = $result->fetch_assoc();
 
-$first_name = $user['first_name'];
+$first_name = $firstNameData['first_name'] ?? '';
 
 
 date_default_timezone_set('Africa/Nairobi'); // set your timezone
@@ -821,6 +822,16 @@ Pay Now
 </button>
 <div class="hidden md:block bg-gray-100 p-4 rounded w-64 text-sm">
             <div class="flex justify-between"><span>Subtotal:</span><span class="font-semibold" id="subtotal"><?php echo $subtotalFormatted; ?></span></div>
+            <div
+    id="invoiceDiscountSummary"
+    class="<?php echo $dashboardDiscountAmount > 0 ? 'flex' : 'hidden'; ?> justify-between mt-2 text-green-700"
+>
+    <span>Discount:</span>
+
+    <span id="invoiceDiscountSummaryValue">
+        -<?php echo $dashboardDiscountFormatted; ?>
+    </span>
+</div>
             <div class="flex justify-between mt-2 text-base font-bold text-orange-600">
               <span>Total Due:</span><span id="totalDue"><?php echo $totalDueFormatted; ?></span>
             </div>
@@ -1361,6 +1372,12 @@ const invoiceDiscountDescription =
 const invoiceDiscountValue =
     document.getElementById('invoiceDiscountValue');
 
+    const invoiceDiscountSummary =
+    document.getElementById('invoiceDiscountSummary');
+
+const invoiceDiscountSummaryValue =
+    document.getElementById('invoiceDiscountSummaryValue');
+
 const customerDiscountType =
     <?php echo json_encode($dashboardDiscountType); ?>;
 
@@ -1622,9 +1639,15 @@ if (discountAmount > 0) {
     invoiceDiscountValue.textContent =
         '-KES ' + discountAmount.toFixed(2);
 
+        invoiceDiscountSummary.classList.remove('hidden');
+
+invoiceDiscountSummaryValue.textContent =
+    '-KES ' + discountAmount.toFixed(2);
+
 } else {
 
     invoiceDiscountRow.classList.add('hidden');
+    invoiceDiscountSummary.classList.add('hidden');
 
 }
 
