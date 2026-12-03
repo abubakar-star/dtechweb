@@ -785,27 +785,6 @@ $conn->close();
 
 </tr>
 
-<!-- CUSTOMER DISCOUNT -->
-<tr
-    id="invoiceDiscountRow"
-    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
->
-    <td colspan="3" class="px-4 py-2 text-green-700">
-
-        <span id="invoiceDiscountDescription">
-            <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-        </span>
-
-    </td>
-
-    <td id="invoiceDiscountValue"
-        class="px-4 py-2 text-green-700 whitespace-nowrap">
-
-        -<?php echo $discountFormatted; ?>
-
-    </td>
-</tr>
-
 <?php foreach ($extraCharges as $charge): ?>
   <tr
     class="border-t font-semibold extra-charge-row"
@@ -843,16 +822,6 @@ Pay Now
 <div class="hidden md:block bg-gray-100 p-4 rounded w-64 text-sm">
             <div class="flex justify-between"><span>Subtotal:</span><span class="font-semibold" id="subtotal"><?php echo $subtotalFormatted; ?></span></div>
             <div class="flex justify-between mt-2 text-base font-bold text-orange-600">
-              <div
-    id="invoiceDiscountSummary"
-    class="<?php echo $dashboardDiscountAmount > 0 ? 'flex' : 'hidden'; ?> justify-between mt-2 text-green-700"
->
-    <span>Discount:</span>
-
-    <span id="invoiceDiscountSummaryValue">
-        -<?php echo $discountFormatted; ?>
-    </span>
-</div>
               <span>Total Due:</span><span id="totalDue"><?php echo $totalDueFormatted; ?></span>
             </div>
           </div>
