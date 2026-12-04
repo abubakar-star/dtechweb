@@ -1915,15 +1915,76 @@ if (days > 0) {
     "download_invoice.php?id=" + document.getElementById("invoiceNumber").innerText;
   }
 
-  invoiceBtn?.addEventListener('click', function () {
-    document.getElementById('loadingOverlay').classList.remove('hidden'); // Show loader
-    updateInvoiceNumber(); // Set invoice number while loading
-    
-    setTimeout(() => {
-        document.getElementById('loadingOverlay').classList.add('hidden'); // Hide loader
-        openModal(); // Open invoice modal
-    }, 1800); // Delay 1.8s for spinner
-  });
+// =============================================
+// CHECK UNPAID EXTRA CHARGES BEFORE OPENING INVOICE
+// =============================================
+
+invoiceBtn?.addEventListener('click', function () {
+
+    const loader = document.getElementById('loadingOverlay');
+
+    // Show loading indicator
+    loader.classList.remove('hidden');
+
+    // Check for unpaid extra charges
+    fetch('check_pending_extra_charges.php')
+
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Unable to check outstanding charges.');
+            }
+
+            return response.json();
+        })
+
+        .then(result => {
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || 'Unable to verify outstanding charges.'
+                );
+            }
+
+            const unpaidCharges = parseFloat(
+                result.total_extra_charges
+            ) || 0;
+
+            // If unpaid extra charges exist, redirect to subscription.php
+            if (unpaidCharges > 0) {
+
+                window.location.href = 'subscription.php';
+                return;
+            }
+
+            // No unpaid charges: open the normal invoice modal
+            updateInvoiceNumber();
+
+            setTimeout(() => {
+
+                loader.classList.add('hidden');
+
+                openModal();
+
+            }, 500);
+
+        })
+
+        .catch(error => {
+
+            console.error('Extra charge verification error:', error);
+
+            loader.classList.add('hidden');
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Unable to Verify Payment',
+                text: 'We could not check your outstanding charges. Please try again.',
+                confirmButtonColor: '#2563eb'
+            });
+
+        });
+
+});
 
   // ====== Payment table show entries ======
   document.addEventListener("DOMContentLoaded", function () {
