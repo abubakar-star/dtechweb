@@ -788,27 +788,25 @@ $conn->close();
     </td>
 </tr>
 
-
-
 <?php foreach ($extraCharges as $charge): ?>
-  <tr
-    class="border-t font-semibold extra-charge-row"
-    data-status="<?php echo $charge['status']; ?>"
+<tr
+    class="border-t extra-charge-row"
+    data-status="<?php echo htmlspecialchars($charge['status']); ?>"
 >
-    <td class="px-4 py-2">
+    <!-- Description column -->
+    <td class="px-4 py-3 text-sm font-semibold">
         <?php echo htmlspecialchars($charge['charge_name']); ?>
     </td>
 
-    <td class="px-4 py-2">
-        KES <?php echo number_format($charge['amount'], 2); ?>
-    </td>
+    <!-- Price column -->
+    <td class="px-4 py-3"></td>
 
-    <td class="hidden md:table-cell px-4 py-2">
-    1
-</td>
+    <!-- Quantity column -->
+    <td class="hidden md:table-cell px-4 py-3"></td>
 
-    <td class="px-4 py-2 whitespace-nowrap">
-        KES <?php echo number_format($charge['amount'], 2); ?>
+    <!-- Total column -->
+    <td class="px-4 py-3 text-right whitespace-nowrap font-bold text-sm">
+        KES <?php echo number_format((float)$charge['amount'], 2); ?>
     </td>
 </tr>
 <?php endforeach; ?>
