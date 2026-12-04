@@ -1952,7 +1952,7 @@ invoiceBtn?.addEventListener('click', function () {
             // If unpaid extra charges exist, redirect to subscription.php
             if (unpaidCharges > 0) {
 
-                window.location.href = 'subscription.php';
+                window.location.href = 'subscription.php?show_invoice=1';
                 return;
             }
 
