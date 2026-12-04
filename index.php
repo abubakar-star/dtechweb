@@ -1123,8 +1123,7 @@ if (!$hasPaid && $dashboardOverride === 'on') {
 
             </td>
 
-            <td id="invoiceDiscountValue"
-                class="px-4 py-2 text-green-700 whitespace-nowrap">
+            <td id="invoiceDiscountValue" class="px-4 py-2 text-green-700 whitespace-nowrap text-right">
 
                 -<?php echo $discountFormatted; ?>
 
