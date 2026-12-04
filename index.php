@@ -1103,34 +1103,35 @@ if (!$hasPaid && $dashboardOverride === 'on') {
             </td>
 
             <td id="invoiceLineTotal"
-                class="px-4 py-2 whitespace-nowrap">
+                class="px-4 py-2 whitespace-nowrap text-right">
                 <?php echo $priceFormatted; ?>
             </td>
 
         </tr>
 
-        <!-- DISCOUNT ROW -->
-        <tr
-            id="invoiceDiscountRow"
-            class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
-        >
+      <!-- DISCOUNT ROW -->
+<tr
+    id="invoiceDiscountRow"
+    class="border-t <?php echo $dashboardDiscountAmount > 0 ? '' : 'hidden'; ?>"
+>
+    <!-- Description column -->
+    <td class="px-4 py-3 text-green-700 font-semibold text-sm"
+        id="invoiceDiscountDescription">
+        <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
+    </td>
 
-            <td colspan="3" class="px-4 py-2 text-green-700">
+    <!-- Price column -->
+    <td class="px-4 py-3"></td>
 
-                <span id="invoiceDiscountDescription">
-                    <?php echo htmlspecialchars($dashboardDiscountDescription); ?>
-                </span>
+    <!-- Quantity column (hidden on mobile) -->
+    <td class="hidden md:table-cell px-4 py-3"></td>
 
-            </td>
-
-            <td id="invoiceDiscountValue"
-                class="px-4 py-2 text-green-700 whitespace-nowrap">
-
-                -<?php echo $discountFormatted; ?>
-
-            </td>
-
-        </tr>
+    <!-- Total column -->
+    <td class="px-4 py-3 text-right whitespace-nowrap text-green-700 font-bold text-sm"
+        id="invoiceDiscountValue">
+        -<?php echo $discountFormatted; ?>
+    </td>
+</tr>
 
     </tbody>
 
