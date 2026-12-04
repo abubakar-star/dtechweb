@@ -1500,7 +1500,7 @@ function showStkError(message) {
     invoiceModal.classList.add('active');
     document.body.classList.add('modal-open');
 
-const today = new Date();
+ const today = new Date();
     const y = today.getFullYear();
     const mont = today.toLocaleString('en-US', { month: 'short' });
     const m = String(today.getMonth() + 1).padStart(2, '0');
@@ -1527,6 +1527,15 @@ document.getElementById('invoiceExpiry').textContent = newExpiry;
 
 
   }
+
+  // Automatically open invoice when redirected from the dashboard
+const urlParams = new URLSearchParams(window.location.search);
+
+if (urlParams.get('show_invoice') === '1') {
+    setTimeout(() => {
+        showInvoice();
+    }, 500);
+}
   function hideInvoice() {
     invoiceModal.classList.remove('active');
     document.body.classList.remove('modal-open');
