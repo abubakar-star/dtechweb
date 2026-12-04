@@ -334,15 +334,23 @@ if ($dashboardDiscountAmount > 0) {
     }
 }
 
+// ================================================
 // INVOICE TOTALS
+// ================================================
 
 $priceFormatted = $dashboardOriginalPriceFormatted;
 
 $quantity = 1;
 
-$subtotal = $packagePriceNumber * $quantity;
+// Subtotal includes package price and extra charges
+$subtotal = ($packagePriceNumber * $quantity) + $totalExtraCharges;
 
+// Apply discount after calculating package discount
 $totalDue = $dashboardPayableAmount + $totalExtraCharges;
+
+$subtotalFormatted = 'KES ' . number_format($subtotal, 2);
+
+$totalDueFormatted = 'KES ' . number_format($totalDue, 2);
 
 $subtotalFormatted =
     'KES ' . number_format($subtotal, 2);
@@ -1652,15 +1660,16 @@ if (discountAmount > 0) {
 // =================================
 // UPDATE INVOICE TOTALS
 // =================================
-
-const subtotal = planAmount;
+const subtotal = planAmount + totalExtraCharges;
 
 const totalDue =
-    payableAmount + installationFee + <?php echo json_encode($totalExtraCharges); ?>;
+    payableAmount + installationFee + totalExtraCharges;
 
 
-  invoiceDescription.textContent = "Package Subscription " +"("+ description +")";
-  invoicePrice.textContent =
+invoiceDescription.textContent =
+    "Package Subscription (" + description + ")";
+
+invoicePrice.textContent =
     'KES ' + planAmount.toFixed(2);
 
 invoiceTotal.textContent =
@@ -1671,10 +1680,13 @@ subtotalSpan.textContent =
 
 totalDueSpan.textContent =
     'KES ' + totalDue.toFixed(2);
-  invoiceStatus.textContent = "UPGRADE";
-  invoiceStatus.className = "bg-yellow-200 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold";
 
-  showSpinner();
+invoiceStatus.textContent = "UPGRADE";
+
+invoiceStatus.className =
+    "bg-yellow-200 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold";
+
+showSpinner();
 
   setTimeout(() => {
     hideSpinner();
