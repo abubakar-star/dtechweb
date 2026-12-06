@@ -99,6 +99,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$stillPending) throw new Exception('This charge is no longer pending and cannot be edited.');
             }
             $success = 'Extra charge updated successfully.';
+        } elseif ($action === 'cancel_charge') {
+            $chargeId = (int)($_POST['charge_id'] ?? 0);
+            if ($chargeId < 1) throw new Exception('Select a valid charge.');
+            // Keep the record for history, but stop it from being collected.
+            $stmt = $conn->prepare("UPDATE extra_charges SET status = 'cancelled' WHERE id = ? AND status = 'pending'");
+            $stmt->bind_param('i', $chargeId);
+            $stmt->execute();
+            $affected = $stmt->affected_rows;
+            $stmt->close();
+            if ($affected !== 1) throw new Exception('This charge is no longer pending and cannot be cancelled.');
+            $success = 'Extra charge cancelled successfully.';
+        } elseif ($action === 'delete_charge') {
+            $chargeId = (int)($_POST['charge_id'] ?? 0);
+            if ($chargeId < 1) throw new Exception('Select a valid charge.');
+            // Permanently remove pending charges only.
+            $stmt = $conn->prepare("DELETE FROM extra_charges WHERE id = ? AND status = 'pending'");
+            $stmt->bind_param('i', $chargeId);
+            $stmt->execute();
+            $affected = $stmt->affected_rows;
+            $stmt->close();
+            if ($affected !== 1) throw new Exception('This charge is no longer pending and cannot be deleted.');
+            $success = 'Pending extra charge deleted successfully.';
         } elseif ($action === 'add_charge') {
             $userId = (int)($_POST['user_id'] ?? 0);
             $chargeName = trim((string)($_POST['charge_name'] ?? ''));
@@ -194,8 +216,8 @@ while ($row = $result->fetch_assoc()) $extraCharges[] = $row;
  <div class="max-w-6xl mx-auto mt-8 bg-white rounded-xl shadow-xl overflow-hidden"><div class="p-4 flex items-center justify-between border-b"><h2 class="font-bold text-lg">Existing Extra Charges</h2><button type="button" onclick="closeModal('chargesModal')" class="px-3 py-2 rounded bg-slate-200">Close</button></div>
  <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">Customer</th><th class="p-3">Phone</th><th class="p-3">Description</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Date</th><th class="p-3">Action</th></tr></thead><tbody>
  <?php if (!$extraCharges): ?><tr><td colspan="7" class="p-5 text-center text-slate-500">No extra charges found.</td></tr><?php endif; ?>
- <?php foreach ($extraCharges as $c): ?><tr class="border-t"><td class="p-3"><?= h(trim($c['first_name'].' '.$c['last_name'])) ?> (ID <?= (int)$c['user_id'] ?>)</td><td class="p-3"><?= h($c['phone_number']) ?></td><td class="p-3"><?= h($c['charge_name']) ?></td><td class="p-3">KES <?= number_format((float)$c['amount'],2) ?></td><td class="p-3"><?= h($c['status']) ?></td><td class="p-3"><?= h($c['created_at']) ?></td><td class="p-3"><?php if ($c['status']==='pending'): ?><button type="button" class="text-indigo-600 font-semibold" onclick='editCharge(<?= json_encode($c, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>)'>Edit</button><?php else: ?><span class="text-slate-400">Not editable</span><?php endif; ?></td></tr><?php endforeach; ?>
- </tbody></table></div><p class="p-4 text-xs text-slate-500">Only pending charges can be edited to protect payment records.</p></div></div>
+ <?php foreach ($extraCharges as $c): ?><tr class="border-t"><td class="p-3"><?= h(trim($c['first_name'].' '.$c['last_name'])) ?> (ID <?= (int)$c['user_id'] ?>)</td><td class="p-3"><?= h($c['phone_number']) ?></td><td class="p-3"><?= h($c['charge_name']) ?></td><td class="p-3">KES <?= number_format((float)$c['amount'],2) ?></td><td class="p-3"><?= h($c['status']) ?></td><td class="p-3"><?= h($c['created_at']) ?></td><td class="p-3"><?php if ($c['status']==='pending'): ?><div class="flex flex-wrap gap-3"><button type="button" class="text-indigo-600 font-semibold" onclick='editCharge(<?= json_encode($c, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>)'>Edit</button><form method="post" onsubmit="return confirm('Cancel this pending extra charge? It will remain in the table as cancelled.');"><input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="cancel_charge"><input type="hidden" name="charge_id" value="<?= (int)$c['id'] ?>"><button class="text-amber-600 font-semibold">Cancel</button></form><form method="post" onsubmit="return confirm('Permanently delete this pending extra charge? This cannot be undone.');"><input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="delete_charge"><input type="hidden" name="charge_id" value="<?= (int)$c['id'] ?>"><button class="text-red-600 font-semibold">Delete</button></form></div><?php else: ?><span class="text-slate-400">No actions</span><?php endif; ?></td></tr><?php endforeach; ?>
+ </tbody></table></div><p class="p-4 text-xs text-slate-500">Only pending charges can be edited, cancelled, or deleted. Cancel keeps the record as cancelled; Delete permanently removes it.</p></div></div>
 <!-- Charge edit modal -->
 <div id="chargeEditModal" class="fixed inset-0 z-50 hidden bg-black/60 p-4 overflow-y-auto" role="dialog" aria-modal="true">
  <div class="max-w-lg mx-auto mt-8 bg-white rounded-xl shadow-xl p-5"><div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Edit Extra Charge</h2><button type="button" onclick="closeModal('chargeEditModal')" class="px-3 py-2 rounded bg-slate-200">Close</button></div>
