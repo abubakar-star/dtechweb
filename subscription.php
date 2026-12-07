@@ -729,10 +729,10 @@ $conn->close();
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
         <p class="font-bold text-sm text-gray-500 mt-2">
-  Installation Fee:
-  <span class="font-bold text-gray-800">Ksh.
-    <?php echo $installationFee; ?> /=
-  </span>
+    Installation Fee:
+    <span class="font-bold text-gray-800">
+        Ksh. <?php echo number_format($installationFee, 2); ?> /=
+    </span>
 </p>
 
 
