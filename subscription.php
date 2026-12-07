@@ -78,7 +78,62 @@ while ($row = $result->fetch_assoc()) {
 
 $stmt->close();
 
+
+/*
+=========================================
+GET CUSTOMER INSTALLATION FEE
+=========================================
+*/
+
 $installationFee = 0.00;
+
+$installationStmt = $conn->prepare("
+    SELECT COALESCE(SUM(amount), 0) AS total_fee
+    FROM installation_fees
+    WHERE user_id = ?
+    AND is_active = 1
+");
+
+if (!$installationStmt) {
+    createLog(
+        $conn,
+        'database',
+        'installation_fee_query_failed',
+        'Could not prepare installation fee query',
+        'error',
+        $_SESSION['user_id']
+    );
+} else {
+
+    $installationStmt->bind_param(
+        "i",
+        $_SESSION['user_id']
+    );
+
+    if ($installationStmt->execute()) {
+
+        $installationResult = $installationStmt->get_result();
+        $installationData = $installationResult->fetch_assoc();
+
+        $installationFee = (float)(
+            $installationData['total_fee'] ?? 0
+        );
+
+    } else {
+
+        createLog(
+            $conn,
+            'database',
+            'installation_fee_fetch_failed',
+            'Could not fetch customer installation fee',
+            'error',
+            $_SESSION['user_id']
+        );
+    }
+
+    $installationStmt->close();
+}
+;
 
 
 
