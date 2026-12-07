@@ -665,43 +665,72 @@ $conn->close();
           Update Plan
         </button>
 
-            <?php else: ?>
-        <!-- ❌ UNPAID USER -->
+           <?php else: ?>
 
- <div class="bg-white p-6 rounded-xl shadow-md">
-        <h3 class="text-lg font-semibold mb-2">Current Plan</h3>
+    <!-- UNPAID USER -->
+
+    <div class="bg-white p-6 rounded-xl shadow-md">
+
+        <!-- Current Plan -->
+        <h3 class="text-lg font-semibold mb-2">
+            Current Plan
+        </h3>
+
         <p class="text-gray-700">
-          You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
+            You are not subscribed to any package.
+            Please choose a <strong>package</strong> to
+            <strong>activate</strong>.
         </p>
-        <p class="font-bold text-sm text-gray-500 mt-2">
-  Installation Fee:
-  <span class="font-bold text-gray-800">Ksh.
-    <?php echo $installationFee; ?> /=
-  </span>
-</p>
 
+        <!-- Installation Fee -->
+        <p class="font-bold text-sm text-gray-500 mt-4">
+            <strong>Installation Fee:</strong>
+
+            <span class="font-bold text-gray-800">
+                Ksh. <?php echo number_format($installationFee, 0); ?> /=
+            </span>
+        </p>
 
         <hr class="my-4" />
 
-        <h4 class="text-md font-semibold mb-1">Choose Package</h4>
+        <!-- Choose Package -->
+        <h4 class="text-md font-semibold mb-2">
+            Choose Package
+        </h4>
 
-              <select id="planSelect" class="w-full p-2 border rounded">
-  <option value="">Select a plan</option>
-  <?php foreach ($packages as $pkg): ?>
-      <option 
-        value="<?php echo htmlspecialchars($pkg['id']); ?>"
-        <?php echo ($pkg['id'] == $userPackageId) ? 'selected' : ''; ?>>
-        <?php echo htmlspecialchars($pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)); ?>
-      </option>
-  <?php endforeach; ?>
-</select>
+        <select id="planSelect" class="w-full p-2 border rounded">
 
+            <option value="">
+                Select a plan
+            </option>
 
-        <button id="updatePlanBtn" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 bounce-hover">
-          Select Package
+            <?php foreach ($packages as $pkg): ?>
+
+                <option value="<?php echo htmlspecialchars($pkg['id']); ?>">
+
+                    <?php
+                    echo htmlspecialchars(
+                        $pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)
+                    );
+                    ?>
+
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <!-- Select Package Button -->
+        <button
+            id="updatePlanBtn"
+            class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 bounce-hover"
+        >
+            Select Package
         </button>
 
-          <?php endif; ?>
+    </div>
+
+<?php endif; ?>
 
 
 
