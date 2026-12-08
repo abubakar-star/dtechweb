@@ -62,7 +62,7 @@ $sql = "
 SELECT id, charge_name, amount, status
 FROM extra_charges
 WHERE user_id = ?
-AND status = 'pending'
+AND LOWER(TRIM(status)) = 'pending'
 ";
 
 $stmt = $conn->prepare($sql);
@@ -639,7 +639,27 @@ $conn->close();
       <!-- the rest of your original content continues here (subscription, invoice, JS, etc.) -->
       <!-- I did not remove any of your lines; only added the toggle buttons + sidebar animation -->
 
+<?php if ($totalExtraCharges > 0): ?>
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h3 class="text-lg font-semibold mb-2">Pending Charges</h3>
 
+        <?php foreach ($extraCharges as $charge): ?>
+            <p class="text-sm text-gray-600 mt-2">
+                <?php echo htmlspecialchars($charge['charge_name']); ?>:
+                <strong>
+                    KES <?php echo number_format((float)$charge['amount'], 2); ?>
+                </strong>
+            </p>
+        <?php endforeach; ?>
+
+        <hr class="my-3">
+
+        <p class="font-bold">
+            Total Pending:
+            KES <?php echo number_format($totalExtraCharges, 2); ?>
+        </p>
+    </div>
+<?php endif; ?>
       <?php if ($hasPaid): ?>
         <!-- ✅ PAID USER -->
 
