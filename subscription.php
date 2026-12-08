@@ -759,6 +759,24 @@ $conn->close();
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
       
+        <?php if ($installationFee > 0): ?>
+    <div class="flex items-center gap-3 mt-2">
+        <p class="font-bold text-sm text-gray-500">
+            Installation Fee:
+            <span class="font-bold text-gray-800">
+                Ksh. <?php echo number_format($installationFee, 2); ?> /=
+            </span>
+        </p>
+
+        <button
+            type="button"
+            onclick="openChargesModal()"
+            class="text-sm text-blue-600 hover:text-blue-800 font-semibold underline">
+            View
+        </button>
+    </div>
+<?php endif; ?>
+
         <!-- INSTALLATION FEE -->
 <?php if ($installationFee > 0): ?>
     <div class="flex items-center gap-3 mt-2">
