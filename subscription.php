@@ -639,27 +639,106 @@ $conn->close();
       <!-- the rest of your original content continues here (subscription, invoice, JS, etc.) -->
       <!-- I did not remove any of your lines; only added the toggle buttons + sidebar animation -->
 
-<?php if ($totalExtraCharges > 0): ?>
-    <div class="bg-white p-6 rounded-xl shadow-md">
-        <h3 class="text-lg font-semibold mb-2">Pending Charges</h3>
+<!-- INSTALLATION FEE DISPLAY -->
+<div class="bg-white p-6 rounded-xl shadow-md flex items-center justify-between">
 
-        <?php foreach ($extraCharges as $charge): ?>
-            <p class="text-sm text-gray-600 mt-2">
-                <?php echo htmlspecialchars($charge['charge_name']); ?>:
-                <strong>
-                    KES <?php echo number_format((float)$charge['amount'], 2); ?>
-                </strong>
-            </p>
-        <?php endforeach; ?>
+    <div>
+        <h3 class="text-lg font-semibold mb-2">
+            Installation Fee
+        </h3>
 
-        <hr class="my-3">
-
-        <p class="font-bold">
-            Total Pending:
-            KES <?php echo number_format($totalExtraCharges, 2); ?>
+        <p class="text-xl font-bold text-gray-800">
+            Ksh. <?php echo number_format($installationFee, 2); ?> /=
         </p>
     </div>
-<?php endif; ?>
+
+    <button
+        type="button"
+        onclick="openChargesModal()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg">
+        View
+    </button>
+
+</div>
+
+<!-- PENDING CHARGES MODAL -->
+<div id="chargesModal"
+     class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[9999] p-4">
+
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+
+        <!-- MODAL HEADER -->
+        <div class="flex justify-between items-center mb-5">
+
+            <h3 class="text-xl font-bold text-gray-800">
+                Pending Charges
+            </h3>
+
+            <button
+                type="button"
+                onclick="closeChargesModal()"
+                class="text-gray-500 hover:text-red-600 text-3xl leading-none">
+                &times;
+            </button>
+
+        </div>
+
+        <!-- CHARGES LIST -->
+        <div class="space-y-3">
+
+            <?php if (!empty($extraCharges)): ?>
+
+                <?php foreach ($extraCharges as $charge): ?>
+
+                    <div class="flex justify-between items-center border-b pb-3">
+
+                        <span class="text-gray-700">
+                            <?php echo htmlspecialchars($charge['charge_name']); ?>
+                        </span>
+
+                        <strong class="text-gray-800">
+                            Ksh. <?php echo number_format((float)$charge['amount'], 2); ?>
+                        </strong>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            <?php else: ?>
+
+                <p class="text-gray-500 text-center py-4">
+                    No pending charges.
+                </p>
+
+            <?php endif; ?>
+
+        </div>
+
+        <!-- TOTAL -->
+        <hr class="my-5">
+
+        <div class="flex justify-between items-center font-bold text-lg">
+
+            <span>Total Pending:</span>
+
+            <span class="text-blue-700">
+                Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
+            </span>
+
+        </div>
+
+        <!-- CLOSE BUTTON -->
+        <button
+            type="button"
+            onclick="closeChargesModal()"
+            class="w-full mt-6 bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-lg">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
       <?php if ($hasPaid): ?>
         <!-- ✅ PAID USER -->
 
@@ -700,14 +779,7 @@ $conn->close();
         <p class="text-gray-700">
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
-        <?php if ($installationFee > 0): ?>
-    <p class="font-bold text-sm text-gray-500 mt-2">
-        Installation Fee:
-        <span class="font-bold text-gray-800">
-            Ksh. <?php echo number_format($installationFee, 2); ?> /=
-        </span>
-    </p>
-<?php endif; ?>
+      
 
 <?php if ($dashboardDiscountAmount > 0): ?>
     <p class="font-bold text-sm text-gray-500 mt-2">
@@ -1779,6 +1851,34 @@ showSpinner();
   mobileMenuBtn?.addEventListener('click', openSidebar);
   closeSidebarBtn?.addEventListener('click', closeSidebar);
   mobileOverlay?.addEventListener('click', closeSidebar);
+
+  // ======================================
+// PENDING CHARGES MODAL
+// ======================================
+
+function openChargesModal() {
+
+    const modal = document.getElementById('chargesModal');
+
+    modal.classList.remove('hidden');
+
+    modal.classList.add('flex');
+
+    document.body.classList.add('modal-open');
+
+}
+
+function closeChargesModal() {
+
+    const modal = document.getElementById('chargesModal');
+
+    modal.classList.add('hidden');
+
+    modal.classList.remove('flex');
+
+    document.body.classList.remove('modal-open');
+
+}
 
   // Close sidebar on ESC (mobile)
   document.addEventListener('keydown', (e) => {
