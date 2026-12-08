@@ -78,18 +78,11 @@ while ($row = $result->fetch_assoc()) {
 
 $stmt->close();
 
-/*
-=========================================
-GET CUSTOMER INSTALLATION FEE
-(taken from pending extra_charges rows
-named "Installation")
-=========================================
-*/
-
+// Calculate total pending installation fees
 $installationFee = 0.00;
 
 foreach ($extraCharges as $charge) {
-    if (strcasecmp(trim($charge['charge_name']), 'Installation') === 0) {
+    if (strtolower(trim($charge['charge_name'])) === 'installation') {
         $installationFee += (float)$charge['amount'];
     }
 }
@@ -687,12 +680,23 @@ $conn->close();
         <p class="text-gray-700">
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
-        <p class="font-bold text-sm text-gray-500 mt-2">
-    Installation Fee:
-    <span class="font-bold text-gray-800">
-        Ksh. <?php echo number_format($installationFee, 2); ?> /=
-    </span>
-</p>
+        <?php if ($installationFee > 0): ?>
+    <p class="font-bold text-sm text-gray-500 mt-2">
+        Installation Fee:
+        <span class="font-bold text-gray-800">
+            Ksh. <?php echo number_format($installationFee, 2); ?> /=
+        </span>
+    </p>
+<?php endif; ?>
+
+<?php if ($dashboardDiscountAmount > 0): ?>
+    <p class="font-bold text-sm text-gray-500 mt-2">
+        Discount:
+        <span class="font-bold text-green-700">
+            -Ksh. <?php echo number_format($dashboardDiscountAmount, 2); ?> /=
+        </span>
+    </p>
+<?php endif; ?>
 
 
         <hr class="my-4" />
@@ -1677,7 +1681,7 @@ if (discountAmount > 0) {
 const subtotal = planAmount + totalExtraCharges;
 
 const totalDue =
-    payableAmount + totalExtraCharges;
+    payableAmount + installationFee + totalExtraCharges;
 
 
 invoiceDescription.textContent =
