@@ -639,27 +639,6 @@ $conn->close();
       <!-- the rest of your original content continues here (subscription, invoice, JS, etc.) -->
       <!-- I did not remove any of your lines; only added the toggle buttons + sidebar animation -->
 
-<!-- INSTALLATION FEE DISPLAY -->
-<div class="bg-white p-6 rounded-xl shadow-md flex items-center justify-between">
-
-    <div>
-        <h3 class="text-lg font-semibold mb-2">
-            Installation Fee
-        </h3>
-
-        <p class="text-xl font-bold text-gray-800">
-            Ksh. <?php echo number_format($installationFee, 2); ?> /=
-        </p>
-    </div>
-
-    <button
-        type="button"
-        onclick="openChargesModal()"
-        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg">
-        View
-    </button>
-
-</div>
 
 <!-- PENDING CHARGES MODAL -->
 <div id="chargesModal"
@@ -780,6 +759,26 @@ $conn->close();
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
       
+        <!-- INSTALLATION FEE -->
+<?php if ($installationFee > 0): ?>
+    <div class="flex items-center gap-3 mt-2">
+
+        <p class="font-bold text-sm text-gray-500">
+            Installation Fee:
+            <span class="font-bold text-gray-800">
+                Ksh. <?php echo number_format($installationFee, 2); ?> /=
+            </span>
+        </p>
+
+        <button
+            type="button"
+            onclick="openChargesModal()"
+            class="text-sm text-blue-600 hover:text-blue-800 font-semibold underline">
+            View
+        </button>
+
+    </div>
+<?php endif; ?>
 
 <?php if ($dashboardDiscountAmount > 0): ?>
     <p class="font-bold text-sm text-gray-500 mt-2">
