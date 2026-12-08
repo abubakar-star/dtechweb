@@ -82,7 +82,7 @@ $stmt->close();
 $installationFee = 0.00;
 
 foreach ($extraCharges as $charge) {
-    if (strtolower(trim($charge['charge_name'])) === 'installation') {
+    if (stripos(trim($charge['charge_name']), 'installation') !== false) {
         $installationFee += (float)$charge['amount'];
     }
 }
