@@ -676,7 +676,7 @@ $conn->close();
         <p class="font-bold text-sm text-gray-500 mt-2">
   Installation Fee:
   <span class="font-bold text-gray-800">Ksh.
-    <?php echo $installationFee; ?> /=
+    Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
   </span>
 </p>
 
