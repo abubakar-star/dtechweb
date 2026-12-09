@@ -78,7 +78,19 @@ while ($row = $result->fetch_assoc()) {
 
 $stmt->close();
 
+// Calculate pending installation fees and collect their details
 $installationFee = 0.00;
+$installationCharges = [];
+
+foreach ($extraCharges as $charge) {
+
+    if (stripos(trim($charge['charge_name']), 'installation') !== false) {
+
+        $installationCharges[] = $charge;
+
+        $installationFee += (float)$charge['amount'];
+    }
+}
 
 
 
@@ -674,12 +686,28 @@ $conn->close();
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
  <!-- INSTALLATION FEE -->
-<p class="font-bold text-sm text-gray-500 mt-2">
-    Installation Fee:
-    <span class="font-bold text-gray-800">
-        Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
-    </span>
-</p>
+<div class="flex items-center gap-3 mt-2">
+
+    <p class="font-bold text-sm text-gray-500">
+        Installation Fee:
+
+        <span class="font-bold text-gray-800">
+            Ksh. <?php echo number_format($installationFee, 2); ?> /=
+        </span>
+    </p>
+
+    <?php if (!empty($installationCharges)): ?>
+
+        <button
+            type="button"
+            onclick="openInstallationModal()"
+            class="text-sm text-blue-600 hover:text-blue-800 font-semibold underline">
+            View
+        </button>
+
+    <?php endif; ?>
+
+</div>
 
 <!-- CUSTOMER DISCOUNT -->
 <?php if ($dashboardCanApplyDiscount && $dashboardDiscountAmount > 0): ?>
@@ -742,7 +770,100 @@ $conn->close();
       <div id="spinnerText">Updating plan...</div>
     </div>
   </div>
+<!-- INSTALLATION FEE DETAILS MODAL -->
+<div
+    id="installationModal"
+    class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[9999] p-4"
+    onclick="if(event.target === this) closeInstallationModal()"
+>
 
+    <div class="bg-white w-full max-w-lg rounded-xl shadow-xl overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="flex justify-between items-center p-5 border-b">
+
+            <h3 class="text-lg font-bold text-gray-800">
+                Installation Fee Details
+            </h3>
+
+            <button
+                type="button"
+                onclick="closeInstallationModal()"
+                class="text-gray-500 hover:text-red-600 text-2xl font-bold">
+                &times;
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="p-5">
+
+            <?php if (!empty($installationCharges)): ?>
+
+                <div class="space-y-3">
+
+                    <?php foreach ($installationCharges as $charge): ?>
+
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border">
+
+                            <div>
+                                <p class="font-semibold text-gray-800">
+                                    <?php echo htmlspecialchars($charge['charge_name']); ?>
+                                </p>
+
+                                <p class="text-xs text-orange-600">
+                                    Pending Payment
+                                </p>
+                            </div>
+
+                            <p class="font-bold text-gray-800">
+                                Ksh. <?php echo number_format((float)$charge['amount'], 2); ?>
+                            </p>
+
+                        </div>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+                <!-- TOTAL -->
+                <div class="flex justify-between items-center mt-5 pt-4 border-t">
+
+                    <span class="font-bold text-gray-700">
+                        Total Installation Fee:
+                    </span>
+
+                    <span class="text-lg font-bold text-blue-700">
+                        Ksh. <?php echo number_format($installationFee, 2); ?> /=
+                    </span>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="text-center text-gray-500">
+                    No pending installation fees found.
+                </p>
+
+            <?php endif; ?>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="p-4 bg-gray-50 border-t text-right">
+
+            <button
+                type="button"
+                onclick="closeInstallationModal()"
+                class="bg-gray-700 hover:bg-gray-800 text-white px-5 py-2 rounded-lg">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
   <!-- Invoice Modal -->
   <div id="invoiceModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="invoiceTitle">
     <div>
@@ -1764,6 +1885,41 @@ showSpinner();
   mobileMenuBtn?.addEventListener('click', openSidebar);
   closeSidebarBtn?.addEventListener('click', closeSidebar);
   mobileOverlay?.addEventListener('click', closeSidebar);
+
+  // ======================================
+// INSTALLATION FEE MODAL
+// ======================================
+
+function openInstallationModal() {
+
+    const modal = document.getElementById('installationModal');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    document.body.classList.add('modal-open');
+
+}
+
+function closeInstallationModal() {
+
+    const modal = document.getElementById('installationModal');
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    document.body.classList.remove('modal-open');
+
+}
+
+// Close installation modal with ESC
+document.addEventListener('keydown', function(e) {
+
+    if (e.key === 'Escape') {
+        closeInstallationModal();
+    }
+
+});
 
   // Close sidebar on ESC (mobile)
   document.addEventListener('keydown', (e) => {
