@@ -692,11 +692,33 @@ $conn->close();
         Installation Fee:
 
         <span class="font-bold text-gray-800">
+            Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
+        </span>
+    </p>
+
+    <!-- INSTALLATION FEE -->
+<div class="flex items-center gap-3 mt-2">
+
+    <p class="font-bold text-sm text-gray-500">
+        Installation Fee:
+
+        <span class="font-bold text-gray-800">
             Ksh. <?php echo number_format($installationFee, 2); ?> /=
         </span>
     </p>
 
-    <?php if (!empty($installationCharges)): ?>
+    <?php if (!empty($extraCharges)): ?>
+
+        <button
+            type="button"
+            onclick="openInstallationModal()"
+            class="text-sm text-blue-600 hover:text-blue-800 font-semibold underline">
+            View
+        </button>
+
+    <?php endif; ?>
+
+</div>
 
         <button
             type="button"
@@ -798,11 +820,11 @@ $conn->close();
         <!-- BODY -->
         <div class="p-5">
 
-            <?php if (!empty($installationCharges)): ?>
+            <?php if (!empty($extraCharges)): ?>
 
                 <div class="space-y-3">
 
-                    <?php foreach ($installationCharges as $charge): ?>
+                    <?php foreach ($extraCharges as $charge): ?>
 
                         <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border">
 
