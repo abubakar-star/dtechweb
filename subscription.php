@@ -650,14 +650,24 @@ $conn->close();
         <h4 class="text-md font-semibold mb-1">Change Plan</h4>
 
               <select id="planSelect" class="w-full p-2 border rounded">
-  <option value="">Select a plan</option>
-  <?php foreach ($packages as $pkg): ?>
-      <option 
-        value="<?php echo htmlspecialchars($pkg['id']); ?>"
-        <?php echo ($pkg['id'] == $userPackageId) ? 'selected' : ''; ?>>
-        <?php echo htmlspecialchars($pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)); ?>
-      </option>
-  <?php endforeach; ?>
+
+    <option value="">Select a plan</option>
+
+    <?php foreach ($packages as $pkg): ?>
+
+        <option
+            value="<?php echo htmlspecialchars($pkg['id']); ?>"
+            data-price="<?php echo htmlspecialchars((string)$pkg['price'], ENT_QUOTES, 'UTF-8'); ?>"
+            <?php echo ($pkg['id'] == $userPackageId) ? 'selected' : ''; ?>>
+
+            <?php echo htmlspecialchars(
+                $pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)
+            ); ?>
+
+        </option>
+
+    <?php endforeach; ?>
+
 </select>
 
 
@@ -696,27 +706,36 @@ $conn->close();
 
 </div>
 
-<!-- CUSTOMER DISCOUNT -->
-<?php if ($dashboardCanApplyDiscount && $dashboardDiscountAmount > 0): ?>
+<!-- CUSTOMER DISCOUNT PREVIEW -->
+<div
+    id="customerDiscountPreview"
+    class="hidden mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
 
-    <div class="mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
+    <p class="text-sm font-semibold text-green-800">
 
-        <p class="text-sm font-semibold text-green-800">
-            <i class="fas fa-tag mr-1"></i>
-            Your Discount
-        </p>
+        <i class="fas fa-tag mr-1"></i>
 
-        <p class="text-lg font-bold text-green-700 mt-1">
-            Ksh. <?php echo number_format($dashboardDiscountAmount, 2); ?> /=
-        </p>
+        Your Discount
 
-        <p class="text-xs text-green-700 mt-1">
-            Great news! You save this amount on your package.
-        </p>
+    </p>
 
-    </div>
+    <p
+        id="selectedDiscountAmount"
+        class="text-lg font-bold text-green-700 mt-1">
 
-<?php endif; ?>
+        Ksh. 0.00 /=
+
+    </p>
+
+    <p
+        id="selectedDiscountMessage"
+        class="text-xs text-green-700 mt-1">
+
+        Great news! You save this amount on your package.
+
+    </p>
+
+</div>
 
 
         <hr class="my-4" />
@@ -724,14 +743,24 @@ $conn->close();
         <h4 class="text-md font-semibold mb-1">Choose Package</h4>
 
               <select id="planSelect" class="w-full p-2 border rounded">
-  <option value="">Select a plan</option>
-  <?php foreach ($packages as $pkg): ?>
-      <option 
-        value="<?php echo htmlspecialchars($pkg['id']); ?>"
-        <?php echo ($pkg['id'] == $userPackageId) ? 'selected' : ''; ?>>
-        <?php echo htmlspecialchars($pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)); ?>
-      </option>
-  <?php endforeach; ?>
+
+    <option value="">Select a plan</option>
+
+    <?php foreach ($packages as $pkg): ?>
+
+        <option
+            value="<?php echo htmlspecialchars($pkg['id']); ?>"
+            data-price="<?php echo htmlspecialchars((string)$pkg['price'], ENT_QUOTES, 'UTF-8'); ?>"
+            <?php echo ($pkg['id'] == $userPackageId) ? 'selected' : ''; ?>>
+
+            <?php echo htmlspecialchars(
+                $pkg['speed'] . ' – KES ' . number_format($pkg['price'], 0)
+            ); ?>
+
+        </option>
+
+    <?php endforeach; ?>
+
 </select>
 
 
@@ -1637,6 +1666,111 @@ const customerDiscountActive =
 
 const customerDiscountDuration =
     <?php echo json_encode($dashboardDiscountDuration); ?>;
+
+    // =============================================
+// LIVE CUSTOMER DISCOUNT CALCULATION
+// =============================================
+
+const customerDiscountPreview =
+    document.getElementById('customerDiscountPreview');
+
+const selectedDiscountAmount =
+    document.getElementById('selectedDiscountAmount');
+
+const selectedDiscountMessage =
+    document.getElementById('selectedDiscountMessage');
+
+
+function updateCustomerDiscountPreview() {
+
+    if (!planSelect || !customerDiscountPreview) {
+        return;
+    }
+
+    // Get selected package
+    const selectedOption =
+        planSelect.options[planSelect.selectedIndex];
+
+    // No package selected
+    if (!selectedOption || !selectedOption.value) {
+
+        customerDiscountPreview.classList.add('hidden');
+
+        return;
+    }
+
+    // Get actual package price
+    const planAmount =
+        parseFloat(selectedOption.dataset.price) || 0;
+
+    // Calculate customer discount
+    let discountAmount = 0;
+
+    let payableAmount = planAmount;
+
+    if (
+        customerDiscountActive &&
+        customerDiscountValue > 0
+    ) {
+
+        if (customerDiscountType === 'percentage') {
+
+            discountAmount =
+                planAmount * (customerDiscountValue / 100);
+
+        } else if (customerDiscountType === 'fixed') {
+
+            discountAmount = customerDiscountValue;
+
+        }
+
+        // Discount cannot exceed package price
+        discountAmount = Math.min(
+            discountAmount,
+            planAmount
+        );
+
+        // Match existing invoice rounding
+        payableAmount = Math.round(
+            planAmount - discountAmount
+        );
+
+        discountAmount = Math.max(
+            0,
+            planAmount - payableAmount
+        );
+
+    }
+
+    // Display discount
+    if (discountAmount > 0) {
+
+        customerDiscountPreview.classList.remove('hidden');
+
+        selectedDiscountAmount.textContent =
+            'Ksh. ' + discountAmount.toFixed(2) + ' /=';
+
+        selectedDiscountMessage.textContent =
+            'Great news! You save this amount on your package.';
+
+    } else {
+
+        customerDiscountPreview.classList.add('hidden');
+
+    }
+
+}
+
+
+// Update discount immediately when package changes
+if (planSelect) {
+
+    planSelect.addEventListener(
+        'change',
+        updateCustomerDiscountPreview
+    );
+
+}
 
   const invoiceStatus = document.getElementById('invoiceStatus');
   const closeInvoiceBtn = invoiceModal.querySelector('.closeBtn');
