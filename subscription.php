@@ -686,24 +686,14 @@ $conn->close();
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
  <!-- INSTALLATION FEE -->
+<!-- PENDING EXTRA CHARGES -->
 <div class="flex items-center gap-3 mt-2">
 
     <p class="font-bold text-sm text-gray-500">
-        Installation Fee:
+        Pending Extra Charges:
 
         <span class="font-bold text-gray-800">
             Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
-        </span>
-    </p>
-
-    <!-- INSTALLATION FEE -->
-<div class="flex items-center gap-3 mt-2">
-
-    <p class="font-bold text-sm text-gray-500">
-        Installation Fee:
-
-        <span class="font-bold text-gray-800">
-            Ksh. <?php echo number_format($installationFee, 2); ?> /=
         </span>
     </p>
 
