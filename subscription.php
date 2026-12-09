@@ -673,13 +673,28 @@ $conn->close();
         <p class="text-gray-700">
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
- <!-- INSTALLATION FEE -->
-<p class="font-bold text-sm text-gray-500 mt-2">
-    Installation Fee:
-    <span class="font-bold text-gray-800">
-        Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
-    </span>
-</p>
+<!-- INSTALLATION FEE -->
+<div class="mt-2 flex flex-wrap items-center gap-3">
+
+    <p class="font-bold text-sm text-gray-500">
+        Installation Fee:
+
+        <span class="font-bold text-gray-800">
+            Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
+        </span>
+    </p>
+
+    <button
+        type="button"
+        onclick="openPendingChargesModal()"
+        class="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+
+        <i class="fas fa-eye"></i>
+        View
+
+    </button>
+
+</div>
 
 <!-- CUSTOMER DISCOUNT -->
 <?php if ($dashboardCanApplyDiscount && $dashboardDiscountAmount > 0): ?>
@@ -881,6 +896,212 @@ Pay Now
       </div>
     </div>
   </div>
+
+  <!-- ========================================= -->
+<!-- PENDING CHARGES MODAL -->
+<!-- ========================================= -->
+
+<div
+    id="pendingChargesModal"
+    class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-50 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pendingChargesTitle"
+    onclick="if(event.target === this) closePendingChargesModal()"
+>
+
+    <div class="w-full max-w-lg rounded-xl bg-white shadow-xl">
+
+        <!-- MODAL HEADER -->
+        <div class="flex items-center justify-between border-b px-5 py-4">
+
+            <h3
+                id="pendingChargesTitle"
+                class="text-lg font-bold text-gray-800">
+
+                Pending Charges
+
+            </h3>
+
+            <button
+                type="button"
+                onclick="closePendingChargesModal()"
+                class="text-2xl leading-none text-gray-500 hover:text-gray-800"
+                aria-label="Close">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <!-- MODAL CONTENT -->
+        <div class="p-5">
+
+            <?php if (!empty($extraCharges)): ?>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-sm">
+
+                        <thead>
+
+                            <tr class="border-b bg-gray-50 text-left text-gray-600">
+
+                                <th class="px-3 py-2">
+                                    Description
+                                </th>
+
+                                <th class="px-3 py-2 text-right">
+                                    Amount
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            <?php foreach ($extraCharges as $charge): ?>
+
+                                <tr class="border-b">
+
+                                    <td class="px-3 py-3">
+
+                                        <?php
+                                        echo htmlspecialchars(
+                                            $charge['charge_name'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+
+                                    </td>
+
+
+                                    <td class="px-3 py-3 text-right font-semibold whitespace-nowrap">
+
+                                        Ksh.
+                                        <?php echo number_format(
+                                            (float)$charge['amount'],
+                                            2
+                                        ); ?>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+
+                        <!-- TOTAL PENDING CHARGES -->
+                        <tfoot>
+
+                            <tr class="bg-gray-50">
+
+                                <td class="px-3 py-3 font-bold">
+                                    Total Pending
+                                </td>
+
+                                <td class="px-3 py-3 text-right font-bold text-orange-600 whitespace-nowrap">
+
+                                    Ksh.
+                                    <?php echo number_format(
+                                        $totalExtraCharges,
+                                        2
+                                    ); ?>
+
+                                </td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="py-6 text-center text-gray-500">
+
+                    You have no pending charges.
+
+                </p>
+
+            <?php endif; ?>
+
+        </div>
+
+
+        <!-- MODAL FOOTER -->
+        <div class="flex justify-end border-t px-5 py-3">
+
+            <button
+                type="button"
+                onclick="closePendingChargesModal()"
+                class="rounded-md bg-gray-600 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// OPEN PENDING CHARGES MODAL
+function openPendingChargesModal() {
+
+    const modal = document.getElementById('pendingChargesModal');
+
+    if (modal) {
+
+        modal.classList.remove('hidden');
+
+        document.body.classList.add('overflow-hidden');
+
+    }
+
+}
+
+
+// CLOSE PENDING CHARGES MODAL
+function closePendingChargesModal() {
+
+    const modal = document.getElementById('pendingChargesModal');
+
+    if (modal) {
+
+        modal.classList.add('hidden');
+
+        document.body.classList.remove('overflow-hidden');
+
+    }
+
+}
+
+
+// CLOSE MODAL WHEN ESCAPE KEY IS PRESSED
+document.addEventListener('keydown', function(event) {
+
+    if (event.key === 'Escape') {
+
+        closePendingChargesModal();
+
+    }
+
+});
+
+</script>
 
 <script>
 document.onreadystatechange = function () {
