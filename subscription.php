@@ -673,12 +673,35 @@ $conn->close();
         <p class="text-gray-700">
           You are not subscribed to any package. Please choose a <strong>package</strong> to <strong>activate</strong>.
         </p>
-        <p class="font-bold text-sm text-gray-500 mt-2">
-  Installation Fee:
-  <span class="font-bold text-gray-800">Ksh.
-    Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
-  </span>
+ <!-- INSTALLATION FEE -->
+<p class="font-bold text-sm text-gray-500 mt-2">
+    Installation Fee:
+    <span class="font-bold text-gray-800">
+        Ksh. <?php echo number_format($totalExtraCharges, 2); ?> /=
+    </span>
 </p>
+
+<!-- CUSTOMER DISCOUNT -->
+<?php if ($dashboardCanApplyDiscount && $dashboardDiscountAmount > 0): ?>
+
+    <div class="mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
+
+        <p class="text-sm font-semibold text-green-800">
+            <i class="fas fa-tag mr-1"></i>
+            Your Discount
+        </p>
+
+        <p class="text-lg font-bold text-green-700 mt-1">
+            Ksh. <?php echo number_format($dashboardDiscountAmount, 2); ?> /=
+        </p>
+
+        <p class="text-xs text-green-700 mt-1">
+            Great news! You save this amount on your package.
+        </p>
+
+    </div>
+
+<?php endif; ?>
 
 
         <hr class="my-4" />
