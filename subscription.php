@@ -707,23 +707,37 @@ $conn->close();
 </div>
 
 <!-- CUSTOMER DISCOUNT PREVIEW -->
+<!-- CUSTOMER DISCOUNT PREVIEW -->
+
+<?php if ($dashboardCanApplyDiscount): ?>
+
 <div
     id="customerDiscountPreview"
-    class="hidden mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
+    class="mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
 
     <p class="text-sm font-semibold text-green-800">
-
         <i class="fas fa-tag mr-1"></i>
-
         Your Discount
-
     </p>
 
     <p
         id="selectedDiscountAmount"
         class="text-lg font-bold text-green-700 mt-1">
 
-        Ksh. 0.00 /=
+        <?php if ($dashboardDiscountType === 'percentage'): ?>
+
+            <?php
+            echo rtrim(
+                rtrim(number_format($dashboardDiscountValue, 2, '.', ''), '0'),
+                '.'
+            ) . '% Discount';
+            ?>
+
+        <?php else: ?>
+
+            Ksh. <?php echo number_format($dashboardDiscountValue, 2); ?> /=
+
+        <?php endif; ?>
 
     </p>
 
@@ -736,6 +750,8 @@ $conn->close();
     </p>
 
 </div>
+
+<?php endif; ?>
 
 
         <hr class="my-4" />
@@ -1680,10 +1696,14 @@ const selectedDiscountAmount =
 const selectedDiscountMessage =
     document.getElementById('selectedDiscountMessage');
 
-
 function updateCustomerDiscountPreview() {
 
     if (!planSelect || !customerDiscountPreview) {
+        return;
+    }
+
+    if (!customerDiscountActive || customerDiscountValue <= 0) {
+        customerDiscountPreview.classList.add('hidden');
         return;
     }
 
@@ -1691,58 +1711,55 @@ function updateCustomerDiscountPreview() {
     const selectedOption =
         planSelect.options[planSelect.selectedIndex];
 
-    // No package selected
+    // No package selected: display the discount percentage
     if (!selectedOption || !selectedOption.value) {
 
-        customerDiscountPreview.classList.add('hidden');
+        customerDiscountPreview.classList.remove('hidden');
+
+        if (customerDiscountType === 'percentage') {
+
+            selectedDiscountAmount.textContent =
+                Number(customerDiscountValue).toString() + '% Discount';
+
+            selectedDiscountMessage.textContent =
+                'Great news! You receive this discount on your selected package.';
+
+        } else {
+
+            selectedDiscountAmount.textContent =
+                'Ksh. ' + Number(customerDiscountValue).toFixed(2) + ' /=';
+
+            selectedDiscountMessage.textContent =
+                'Great news! You receive this discount on your package.';
+
+        }
 
         return;
     }
 
-    // Get actual package price
+    // Get selected package price
     const planAmount =
         parseFloat(selectedOption.dataset.price) || 0;
 
-    // Calculate customer discount
     let discountAmount = 0;
 
-    let payableAmount = planAmount;
+    if (customerDiscountType === 'percentage') {
 
-    if (
-        customerDiscountActive &&
-        customerDiscountValue > 0
-    ) {
+        discountAmount =
+            planAmount * (customerDiscountValue / 100);
 
-        if (customerDiscountType === 'percentage') {
+    } else if (customerDiscountType === 'fixed') {
 
-            discountAmount =
-                planAmount * (customerDiscountValue / 100);
-
-        } else if (customerDiscountType === 'fixed') {
-
-            discountAmount = customerDiscountValue;
-
-        }
-
-        // Discount cannot exceed package price
-        discountAmount = Math.min(
-            discountAmount,
-            planAmount
-        );
-
-        // Match existing invoice rounding
-        payableAmount = Math.round(
-            planAmount - discountAmount
-        );
-
-        discountAmount = Math.max(
-            0,
-            planAmount - payableAmount
-        );
+        discountAmount = customerDiscountValue;
 
     }
 
-    // Display discount
+    discountAmount = Math.min(discountAmount, planAmount);
+
+    const payableAmount = Math.round(planAmount - discountAmount);
+
+    discountAmount = Math.max(0, planAmount - payableAmount);
+
     if (discountAmount > 0) {
 
         customerDiscountPreview.classList.remove('hidden');
@@ -1758,17 +1775,18 @@ function updateCustomerDiscountPreview() {
         customerDiscountPreview.classList.add('hidden');
 
     }
-
 }
 
-
-// Update discount immediately when package changes
+// Update discount when package changes
 if (planSelect) {
 
     planSelect.addEventListener(
         'change',
         updateCustomerDiscountPreview
     );
+
+    // Display discount immediately when subscription.php loads
+    updateCustomerDiscountPreview();
 
 }
 
