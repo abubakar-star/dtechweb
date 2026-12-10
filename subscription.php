@@ -979,63 +979,146 @@ Pay Now
   </div>
 
   <!-- ========================================= -->
-<!-- PENDING CHARGES MODAL -->
+<!-- BEAUTIFUL PENDING CHARGES MODAL -->
 <!-- ========================================= -->
 
 <div
     id="pendingChargesModal"
-    class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-50 p-4"
+    class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="pendingChargesTitle"
     onclick="if(event.target === this) closePendingChargesModal()"
 >
 
-    <div class="w-full max-w-lg rounded-xl bg-white shadow-xl">
+    <!-- MODAL CONTAINER -->
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl transform transition-all">
 
         <!-- MODAL HEADER -->
-        <div class="flex items-center justify-between border-b px-5 py-4">
+        <div class="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-5">
 
-            <h3
-                id="pendingChargesTitle"
-                class="text-lg font-bold text-gray-800">
+            <div class="flex items-center justify-between relative z-10">
 
-                Pending Charges
+                <div class="flex items-center gap-3">
 
-            </h3>
+                    <!-- ICON -->
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-white">
 
-            <button
-                type="button"
-                onclick="closePendingChargesModal()"
-                class="text-2xl leading-none text-gray-500 hover:text-gray-800"
-                aria-label="Close">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="h-6 w-6"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor"
+                             stroke-width="2">
 
-                &times;
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 2v8m0 0v2m0-2c-1.657 0-3-.895-3-2m6 0c0 1.105-1.343 2-3 2m9-4a9 9 0 11-18 0 9 9 0 0118 0z"/>
 
-            </button>
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <h3
+                            id="pendingChargesTitle"
+                            class="text-lg font-bold text-white">
+
+                            Pending Charges
+
+                        </h3>
+
+                        <p class="text-xs text-blue-100 mt-1">
+
+                            Review your outstanding payments
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- CLOSE ICON -->
+                <button
+                    type="button"
+                    onclick="closePendingChargesModal()"
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+                    aria-label="Close">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="h-5 w-5"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke="currentColor"
+                         stroke-width="2">
+
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M6 18L18 6M6 6l12 12"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
 
         </div>
 
 
-        <!-- MODAL CONTENT -->
-        <div class="p-5">
+        <!-- MODAL BODY -->
+        <div class="p-5 sm:p-6 max-h-[65vh] overflow-y-auto">
 
             <?php if (!empty($extraCharges)): ?>
 
-                <div class="overflow-x-auto">
+                <!-- INFORMATION -->
+                <div class="mb-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3">
+
+                    <div class="mt-0.5 text-blue-600">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="h-5 w-5"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor"
+                             stroke-width="2">
+
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M13 16h-1v-4h-1m1-4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+
+                        </svg>
+
+                    </div>
+
+                    <p class="text-xs leading-5 text-blue-800">
+
+                        The following charges are awaiting payment. Please review the details below.
+
+                    </p>
+
+                </div>
+
+
+                <!-- CHARGES TABLE -->
+                <div class="overflow-hidden rounded-xl border border-gray-200">
 
                     <table class="w-full text-sm">
 
                         <thead>
 
-                            <tr class="border-b bg-gray-50 text-left text-gray-600">
+                            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
 
-                                <th class="px-3 py-2">
+                                <th class="px-4 py-3 text-left font-semibold">
+
                                     Description
+
                                 </th>
 
-                                <th class="px-3 py-2 text-right">
+                                <th class="px-4 py-3 text-right font-semibold">
+
                                     Amount
+
                                 </th>
 
                             </tr>
@@ -1043,13 +1126,13 @@ Pay Now
                         </thead>
 
 
-                        <tbody>
+                        <tbody class="divide-y divide-gray-100">
 
                             <?php foreach ($extraCharges as $charge): ?>
 
-                                <tr class="border-b">
+                                <tr class="transition hover:bg-blue-50/50">
 
-                                    <td class="px-3 py-3">
+                                    <td class="px-4 py-4 text-gray-700 font-medium">
 
                                         <?php
                                         echo htmlspecialchars(
@@ -1062,7 +1145,7 @@ Pay Now
                                     </td>
 
 
-                                    <td class="px-3 py-3 text-right font-semibold whitespace-nowrap">
+                                    <td class="px-4 py-4 text-right font-semibold text-gray-800 whitespace-nowrap">
 
                                         Ksh.
                                         <?php echo number_format(
@@ -1079,16 +1162,18 @@ Pay Now
                         </tbody>
 
 
-                        <!-- TOTAL PENDING CHARGES -->
+                        <!-- TOTAL -->
                         <tfoot>
 
-                            <tr class="bg-gray-50">
+                            <tr class="bg-orange-50 border-t border-orange-100">
 
-                                <td class="px-3 py-3 font-bold">
+                                <td class="px-4 py-4 font-bold text-gray-800">
+
                                     Total Pending
+
                                 </td>
 
-                                <td class="px-3 py-3 text-right font-bold text-orange-600 whitespace-nowrap">
+                                <td class="px-4 py-4 text-right font-extrabold text-orange-600 whitespace-nowrap">
 
                                     Ksh.
                                     <?php echo number_format(
@@ -1106,13 +1191,42 @@ Pay Now
 
                 </div>
 
+
             <?php else: ?>
 
-                <p class="py-6 text-center text-gray-500">
+                <!-- EMPTY STATE -->
+                <div class="py-10 text-center">
 
-                    You have no pending charges.
+                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
 
-                </p>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="h-8 w-8 text-green-500"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor"
+                             stroke-width="2">
+
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M5 13l4 4L19 7"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h4 class="text-lg font-bold text-gray-800">
+
+                        All Clear!
+
+                    </h4>
+
+                    <p class="mt-2 text-sm text-gray-500">
+
+                        You have no pending charges.
+
+                    </p>
+
+                </div>
 
             <?php endif; ?>
 
@@ -1120,14 +1234,34 @@ Pay Now
 
 
         <!-- MODAL FOOTER -->
-        <div class="flex justify-end border-t px-5 py-3">
+        <div class="flex items-center justify-between border-t border-gray-100 bg-gray-50 px-5 py-4">
+
+            <p class="text-xs text-gray-500">
+
+                D-LINK NETWORK
+
+            </p>
+
 
             <button
                 type="button"
                 onclick="closePendingChargesModal()"
-                class="rounded-md bg-gray-600 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+                class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg active:translate-y-0">
 
                 Close
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="h-4 w-4"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M6 18L18 6M6 6l12 12"/>
+
+                </svg>
 
             </button>
 
