@@ -694,15 +694,51 @@ $conn->close();
         </span>
     </p>
 
-    <button
-        type="button"
-        onclick="openPendingChargesModal()"
-        class="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+<button
+    type="button"
+    onclick="openPendingChargesModal()"
+    aria-label="View all pending charges"
+    class="group inline-flex items-center gap-2 rounded-full border border-blue-200 bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/30 focus:outline-none focus:ring-4 focus:ring-blue-200 active:translate-y-0">
 
-        <i class="fas fa-eye"></i>
-        View
+    <!-- Eye Icon -->
+    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 transition-transform duration-200 group-hover:scale-110">
 
-    </button>
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="h-3.5 w-3.5"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+
+        </svg>
+
+    </span>
+
+    <!-- Button Text -->
+    <span>View Charges</span>
+
+    <!-- Arrow Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg"
+         class="h-3 w-3 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+        <path d="m9 18 6-6-6-6"/>
+
+    </svg>
+
+</button>
 
 </div>
 
