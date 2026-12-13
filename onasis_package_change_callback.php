@@ -542,17 +542,18 @@ $packageStmt->close();
 
     // Activate immediately when purchasing or renewing
     // the customer's existing package.
-    $packageUpdate = $conn->prepare("
-        UPDATE users
-        SET
-            status = 'active',
-            updating = 'no',
-            package_id = ?,
-            created_at = NOW(),
-            package_queue_popup = 0,
-            package_updated_popup = 0
-        WHERE id = ?
-    ");
+$packageUpdate = $conn->prepare("
+    UPDATE users
+    SET
+        status = 'active',
+        updating = 'no',
+        package_id = ?,
+        created_at = NOW(),
+        subscription_activated_at = NOW(),
+        package_queue_popup = 0,
+        package_updated_popup = 0
+    WHERE id = ?
+");
 
     $packageUpdate->bind_param("ii", $packageId, $userId);
 
