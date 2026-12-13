@@ -253,14 +253,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activate_package'])) 
 
     $userId = (int) $_POST['user_id'];
 
-    $stmt = $conn->prepare("
-        UPDATE users
-        SET
-            status = 'active',
-            updating = 'no',
-            created_at = NOW()
-        WHERE id = ?
-    ");
+   $stmt = $conn->prepare("
+    UPDATE users
+    SET
+        status = 'active',
+        updating = 'no',
+        created_at = NOW(),
+        subscription_activated_at = NOW()
+    WHERE id = ?
+");
 
     $stmt->bind_param("i", $userId);
     $stmt->execute();
