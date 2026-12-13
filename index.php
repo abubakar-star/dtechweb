@@ -22,6 +22,216 @@ createLog(
     header("Location: login.php");
     exit();
 }
+
+// ================================================
+// SUBSCRIPTION PAUSE / RESUME REQUEST PROCESSING
+// ================================================
+
+if (empty($_SESSION['pause_csrf_token'])) {
+    $_SESSION['pause_csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$pauseRequestMessage = '';
+$pauseRequestMessageType = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['subscription_request_action'])) {
+
+    $submittedToken = $_POST['pause_csrf_token'] ?? '';
+
+    if (!hash_equals($_SESSION['pause_csrf_token'], $submittedToken)) {
+
+        $pauseRequestMessage = 'Invalid request. Please refresh the page.';
+        $pauseRequestMessageType = 'error';
+
+    } else {
+
+        $requestType = $_POST['subscription_request_action'];
+
+        if (!in_array($requestType, ['pause', 'resume'], true)) {
+
+            $pauseRequestMessage = 'Invalid request type.';
+            $pauseRequestMessageType = 'error';
+
+        } else {
+
+            $userId = (int) $_SESSION['user_id'];
+
+            try {
+
+                $conn->begin_transaction();
+
+                // Lock the customer record while checking eligibility.
+                $stmt = $conn->prepare("
+                    SELECT
+                        status,
+                        Expiry,
+                        subscription_activated_at
+                    FROM users
+                    WHERE id = ?
+                    FOR UPDATE
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $customer = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if (!$customer) {
+                    throw new Exception('Customer account not found.');
+                }
+
+                // Check for an existing pending or approved request.
+                $stmt = $conn->prepare("
+                    SELECT id
+                    FROM subscription_pause_requests
+                    WHERE user_id = ?
+                    AND status IN ('pending', 'approved')
+                    LIMIT 1
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $existingRequest = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if ($existingRequest) {
+
+                    throw new Exception(
+                        'You already have a pending or approved request.'
+                    );
+
+                }
+
+                // Check whether the customer currently has an active pause.
+                $stmt = $conn->prepare("
+                    SELECT id
+                    FROM subscription_pause_history
+                    WHERE user_id = ?
+                    AND resumed_at IS NULL
+                    LIMIT 1
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $activePause = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if ($requestType === 'pause') {
+
+                    if ($activePause) {
+                        throw new Exception('Your subscription is already paused.');
+                    }
+
+                    if ($customer['status'] !== 'active') {
+                        throw new Exception(
+                            'Only active subscriptions can request a pause.'
+                        );
+                    }
+
+                    if (
+                        empty($customer['Expiry']) ||
+                        strtotime($customer['Expiry']) <= time()
+                    ) {
+                        throw new Exception(
+                            'Your subscription has expired.'
+                        );
+                    }
+
+                    // Find the latest successful subscription payment.
+                    $stmt = $conn->prepare("
+                        SELECT MAX(payment_date) AS latest_payment
+                        FROM payments
+                        WHERE user_id = ?
+                        AND status = 'completed'
+                        AND payment_type = 'subscription'
+                    ");
+
+                    $stmt->bind_param("i", $userId);
+                    $stmt->execute();
+
+                    $paymentData = $stmt->get_result()->fetch_assoc();
+                    $stmt->close();
+
+                    $activationDate = $customer['subscription_activated_at'];
+                    $paymentDate = $paymentData['latest_payment'] ?? null;
+
+                    // Use the latest activation or successful subscription payment.
+                    $eligibilityDate = $activationDate;
+
+                    if (
+                        $paymentDate &&
+                        (!$eligibilityDate ||
+                        strtotime($paymentDate) > strtotime($eligibilityDate))
+                    ) {
+                        $eligibilityDate = $paymentDate;
+                    }
+
+                    if (!$eligibilityDate) {
+                        throw new Exception(
+                            'Your activation date could not be verified. Please contact support.'
+                        );
+                    }
+
+                    $daysSinceActivation = (int) floor(
+                        (strtotime(date('Y-m-d')) -
+                        strtotime(date('Y-m-d', strtotime($eligibilityDate))))
+                        / 86400
+                    );
+
+                    if ($daysSinceActivation < 0 || $daysSinceActivation > 9) {
+                        throw new Exception(
+                            'Pause requests are only available during the first 10 days after activation or successful renewal.'
+                        );
+                    }
+
+                } else {
+
+                    if (!$activePause) {
+                        throw new Exception(
+                            'Your subscription is not currently paused.'
+                        );
+                    }
+
+                }
+
+                // Create the request. Admin approval is still required.
+                $stmt = $conn->prepare("
+                    INSERT INTO subscription_pause_requests
+                    (user_id, request_type, status)
+                    VALUES (?, ?, 'pending')
+                ");
+
+                $stmt->bind_param("is", $userId, $requestType);
+                $stmt->execute();
+                $stmt->close();
+
+                $conn->commit();
+
+                $pauseRequestMessage = $requestType === 'pause'
+                    ? 'Your pause request has been submitted successfully.'
+                    : 'Your resume request has been submitted successfully.';
+
+                $pauseRequestMessageType = 'success';
+
+            } catch (Throwable $e) {
+
+                $conn->rollback();
+
+                $pauseRequestMessage = $e->getMessage();
+                $pauseRequestMessageType = 'error';
+
+            }
+
+        }
+
+    }
+
+}
+
 $dashboardOverride = 'off';
 
 $stmt = $conn->prepare("
@@ -313,7 +523,6 @@ $sql = "SELECT
             original_amount,
             discount_amount,
             discount_description,
-            payment_type,
             payment_date,
             status
         FROM payments
@@ -914,7 +1123,7 @@ if (!$hasPaid && $dashboardOverride === 'on') {
   <thead>
     <tr class="text-gray-600 border-b">
       <!-- Month column hidden on mobile -->
-      <th class="py-2 hidden sm:table-cell">Payment</th>
+      <th class="py-2 hidden sm:table-cell">Month</th>
 
       <!-- Date Paid column appears first on mobile -->
       <th class="py-2 order-first sm:order-none">Date Paid</th>
@@ -929,14 +1138,10 @@ if (!$hasPaid && $dashboardOverride === 'on') {
         <?php foreach ($payments as $payment): ?>
             <tr class="border-b <?php echo $payment['status'] === 'failed' ? 'bg-red-50' : ($payment['status'] === 'pending' ? 'bg-yellow-50' : ''); ?>">
                 
-                <!-- Subscription/Installation Column -->
-<td class="py-2 hidden sm:table-cell">
-    <?php
-        echo ($payment['payment_type'] === 'extra_charge')
-            ? 'Installation'
-            : 'Subscription';
-    ?>
-</td>
+                <!-- Month Column -->
+                <td class="py-2 hidden sm:table-cell">
+                    <?php echo date("F Y", strtotime($payment['payment_date'])); ?>
+                </td>
 
                 <!-- Date Paid Column -->
                 <td class="py-2 pr-6 sm:pr-2 order-first sm:order-none">
