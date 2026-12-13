@@ -355,6 +355,385 @@ $stmt->bind_param(
     }
 }
 
+// =====================================================
+// ADMIN APPROVE / REJECT PAUSE AND RESUME REQUESTS
+// =====================================================
+
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['manage_pause_request'])
+) {
+
+    $requestId = (int)($_POST['request_id'] ?? 0);
+    $decision = $_POST['decision'] ?? '';
+    $adminNote = trim($_POST['admin_note'] ?? '');
+
+    // Get admin name for audit records
+    $adminName = $_SESSION['admin_username']
+        ?? $_SESSION['username']
+        ?? 'Admin';
+
+    if ($requestId <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
+
+        $error = "Invalid pause/resume request.";
+
+    } else {
+
+        $newStatus = ($decision === 'approve') ? 'approved' : 'rejected';
+
+        $stmt = $conn->prepare("
+            UPDATE subscription_pause_requests
+            SET
+                status = ?,
+                admin_note = ?,
+                reviewed_by = ?,
+                reviewed_at = NOW()
+            WHERE id = ?
+              AND status = 'pending'
+              AND request_type IN ('pause', 'resume')
+        ");
+
+        if (!$stmt) {
+
+            $error = "Unable to process the request.";
+
+        } else {
+
+            $stmt->bind_param(
+                "sssi",
+                $newStatus,
+                $adminNote,
+                $adminName,
+                $requestId
+            );
+
+            if ($stmt->execute() && $stmt->affected_rows === 1) {
+
+                $success = ($decision === 'approve')
+                    ? "Request approved. Complete the action manually in MikroTik."
+                    : "Request rejected successfully.";
+
+            } else {
+
+                $error = "Request not found or it has already been reviewed.";
+
+            }
+
+            $stmt->close();
+        }
+    }
+}
+
+// =====================================================
+// MARK SUBSCRIPTION PAUSE / RESUME AS COMPLETED
+// =====================================================
+
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['complete_pause_request'])
+) {
+
+    $requestId = (int)($_POST['request_id'] ?? 0);
+
+    $adminName = $_SESSION['admin_username']
+        ?? $_SESSION['username']
+        ?? 'Admin';
+
+    if ($requestId <= 0) {
+
+        $error = "Invalid request.";
+
+    } else {
+
+        try {
+
+            $conn->begin_transaction();
+
+            // Lock the approved request
+            $stmt = $conn->prepare("
+                SELECT id, user_id, request_type, status
+                FROM subscription_pause_requests
+                WHERE id = ?
+                FOR UPDATE
+            ");
+
+            $stmt->bind_param("i", $requestId);
+            $stmt->execute();
+
+            $request = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$request || $request['status'] !== 'approved') {
+                throw new Exception("Request is not approved or has already been completed.");
+            }
+
+            $userId = (int)$request['user_id'];
+            $requestType = $request['request_type'];
+
+            if (!in_array($requestType, ['pause', 'resume'], true)) {
+                throw new Exception("Invalid request type.");
+            }
+
+            // Lock customer record
+            $stmt = $conn->prepare("
+                SELECT
+                    Expiry,
+                    subscription_expiry_extension_seconds
+                FROM users
+                WHERE id = ?
+                FOR UPDATE
+            ");
+
+            $stmt->bind_param("i", $userId);
+            $stmt->execute();
+
+            $user = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$user) {
+                throw new Exception("Customer not found.");
+            }
+
+            if ($requestType === 'pause') {
+
+                // Check that customer is not already paused
+                $stmt = $conn->prepare("
+                    SELECT id
+                    FROM subscription_pause_history
+                    WHERE user_id = ?
+                      AND resumed_at IS NULL
+                    LIMIT 1
+                    FOR UPDATE
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $activePause = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if ($activePause) {
+                    throw new Exception("Customer already has an active pause.");
+                }
+
+                // Calculate remaining subscription time
+                $stmt = $conn->prepare("
+                    SELECT GREATEST(
+                        TIMESTAMPDIFF(SECOND, NOW(), Expiry),
+                        0
+                    ) AS remaining_seconds
+                    FROM users
+                    WHERE id = ?
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $remainingData = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                $remainingSeconds = (int)$remainingData['remaining_seconds'];
+
+                if ($remainingSeconds <= 0) {
+                    throw new Exception("Customer subscription has expired. Cannot complete pause.");
+                }
+
+                // Create pause history only after manual MikroTik pause
+                $stmt = $conn->prepare("
+                    INSERT INTO subscription_pause_history (
+                        user_id,
+                        pause_request_id,
+                        paused_at,
+                        original_expiry,
+                        remaining_seconds_at_pause,
+                        paused_by
+                    )
+                    VALUES (?, ?, NOW(), ?, ?, ?)
+                ");
+
+                $stmt->bind_param(
+    "iisis",
+    $userId,
+    $requestId,
+    $user['Expiry'],
+    $remainingSeconds,
+    $adminName
+);
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Could not record subscription pause.");
+                }
+
+                $stmt->close();
+
+            } else {
+
+                // Find the customer's active pause
+                $stmt = $conn->prepare("
+                    SELECT id, paused_at
+                    FROM subscription_pause_history
+                    WHERE user_id = ?
+                      AND resumed_at IS NULL
+                    ORDER BY paused_at DESC
+                    LIMIT 1
+                    FOR UPDATE
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $activePause = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if (!$activePause) {
+                    throw new Exception("Customer does not have an active pause.");
+                }
+
+                $historyId = (int)$activePause['id'];
+
+                // Calculate actual pause duration
+                $stmt = $conn->prepare("
+                    SELECT TIMESTAMPDIFF(SECOND, paused_at, NOW()) AS pause_seconds
+                    FROM subscription_pause_history
+                    WHERE id = ?
+                ");
+
+                $stmt->bind_param("i", $historyId);
+                $stmt->execute();
+
+                $durationData = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                $pausedSeconds = max(0, (int)$durationData['pause_seconds']);
+
+                // Extend subscription by the actual paused duration
+                $stmt = $conn->prepare("
+                    UPDATE users
+                    SET subscription_expiry_extension_seconds =
+                        subscription_expiry_extension_seconds + ?
+                    WHERE id = ?
+                ");
+
+                $stmt->bind_param("ii", $pausedSeconds, $userId);
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Could not extend subscription expiry.");
+                }
+
+                $stmt->close();
+
+                // Read the newly generated expiry
+                $stmt = $conn->prepare("
+                    SELECT Expiry
+                    FROM users
+                    WHERE id = ?
+                ");
+
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+
+                $newExpiryData = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                // Complete pause history
+                $stmt = $conn->prepare("
+                    UPDATE subscription_pause_history
+                    SET
+                        resume_request_id = ?,
+                        resumed_at = NOW(),
+                        paused_duration_seconds = ?,
+                        expiry_after_resume = ?,
+                        resumed_by = ?
+                    WHERE id = ?
+                      AND resumed_at IS NULL
+                ");
+
+                $stmt->bind_param(
+                    "iissi",
+                    $requestId,
+                    $pausedSeconds,
+                    $newExpiryData['Expiry'],
+                    $adminName,
+                    $historyId
+                );
+
+                if (!$stmt->execute() || $stmt->affected_rows !== 1) {
+                    throw new Exception("Could not complete resume history.");
+                }
+
+                $stmt->close();
+            }
+
+            // Mark request as completed
+            $stmt = $conn->prepare("
+                UPDATE subscription_pause_requests
+                SET
+                    status = 'completed',
+                    completed_by = ?,
+                    completed_at = NOW()
+                WHERE id = ?
+                  AND status = 'approved'
+            ");
+
+            $stmt->bind_param("si", $adminName, $requestId);
+
+            if (!$stmt->execute() || $stmt->affected_rows !== 1) {
+                throw new Exception("Could not mark request as completed.");
+            }
+
+            $stmt->close();
+
+            $conn->commit();
+
+            $success = ($requestType === 'pause')
+                ? "Customer pause recorded successfully."
+                : "Customer resumed successfully. Subscription expiry has been extended.";
+
+        } catch (Throwable $e) {
+
+            $conn->rollback();
+
+            $error = $e->getMessage();
+        }
+    }
+}
+
+// =====================================================
+// LOAD SUBSCRIPTION PAUSE / RESUME REQUESTS
+// =====================================================
+
+$pauseRequests = $conn->query("
+    SELECT
+        spr.id,
+        spr.user_id,
+        spr.request_type,
+        spr.status,
+        spr.admin_note,
+        spr.requested_at,
+        spr.reviewed_at,
+        spr.completed_at,
+        u.username,
+        u.account_number,
+        u.phone_number,
+        u.Expiry,
+        sph.paused_at,
+        sph.resumed_at,
+        sph.remaining_seconds_at_pause
+    FROM subscription_pause_requests spr
+    INNER JOIN users u
+        ON u.id = spr.user_id
+    LEFT JOIN subscription_pause_history sph
+        ON sph.pause_request_id = spr.id
+        OR sph.resume_request_id = spr.id
+    ORDER BY
+        CASE
+            WHEN spr.status = 'pending' THEN 1
+            WHEN spr.status = 'approved' THEN 2
+            ELSE 3
+        END,
+        spr.requested_at DESC
+");
+
 // ================= FETCH USERS =================
 $users = $conn->query("
     SELECT
@@ -407,6 +786,222 @@ $users = $conn->query("
 <?php if ($error): ?>
 <div class="bg-red-100 text-red-700 p-3 rounded mb-4"><?= $error ?></div>
 <?php endif; ?>
+
+<!-- =====================================================
+     SUBSCRIPTION PAUSE / RESUME REQUESTS
+===================================================== -->
+
+<div class="bg-white shadow rounded-lg p-5 mb-6">
+
+    <h2 class="text-xl font-bold text-blue-700 mb-4">
+        Subscription Pause / Resume Requests
+    </h2>
+
+    <?php if ($pauseRequests && $pauseRequests->num_rows > 0): ?>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-sm">
+
+                <thead class="bg-gray-200 text-gray-700">
+                    <tr>
+                        <th class="p-3">Customer</th>
+                        <th class="p-3">Account Number</th>
+                        <th class="p-3">Phone</th>
+                        <th class="p-3">Request</th>
+                        <th class="p-3">Requested At</th>
+                        <th class="p-3">Status</th>
+                        <th class="p-3">Admin Note</th>
+                        <th class="p-3">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                <?php while ($request = $pauseRequests->fetch_assoc()): ?>
+
+                    <tr class="border-t hover:bg-gray-50">
+
+                        <td class="p-3 font-semibold">
+                            <?= htmlspecialchars($request['username']) ?>
+                        </td>
+
+                        <td class="p-3">
+                            <?= htmlspecialchars($request['account_number'] ?? '-') ?>
+                        </td>
+
+                        <td class="p-3">
+                            <?= htmlspecialchars($request['phone_number'] ?? '-') ?>
+                        </td>
+
+                        <td class="p-3">
+                            <span class="px-2 py-1 rounded text-xs
+                                <?= $request['request_type'] === 'pause'
+                                    ? 'bg-orange-100 text-orange-800'
+                                    : 'bg-blue-100 text-blue-800' ?>">
+                                <?= strtoupper(htmlspecialchars($request['request_type'])) ?>
+                            </span>
+                        </td>
+
+                        <td class="p-3">
+                            <?= htmlspecialchars($request['requested_at'] ?? '-') ?>
+                        </td>
+
+                        <td class="p-3">
+
+                            <span class="px-2 py-1 rounded text-xs
+                                <?php
+                                if ($request['status'] === 'pending') {
+                                    echo 'bg-yellow-100 text-yellow-800';
+                                } elseif ($request['status'] === 'approved') {
+                                    echo 'bg-green-100 text-green-800';
+                                } elseif ($request['status'] === 'completed') {
+                                    echo 'bg-blue-100 text-blue-800';
+                                } else {
+                                    echo 'bg-red-100 text-red-800';
+                                }
+                                ?>">
+                                <?= strtoupper(htmlspecialchars($request['status'])) ?>
+                            </span>
+
+                        </td>
+
+                        <td class="p-3">
+                            <?= htmlspecialchars($request['admin_note'] ?? '-') ?>
+                        </td>
+
+                        <td class="p-3">
+
+                            <?php if ($request['status'] === 'pending'): ?>
+
+                                <form method="POST" class="space-y-2">
+
+                                    <input
+                                        type="hidden"
+                                        name="manage_pause_request"
+                                        value="1"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="request_id"
+                                        value="<?= (int)$request['id'] ?>"
+                                    >
+
+                                    <input
+                                        type="text"
+                                        name="admin_note"
+                                        placeholder="Optional note"
+                                        class="border rounded p-2 w-40 text-xs"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="approve"
+                                        onclick="return confirm('Approve this request?')"
+                                        class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs w-full"
+                                    >
+                                        Approve
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="reject"
+                                        onclick="return confirm('Reject this request?')"
+                                        class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs w-full"
+                                    >
+                                        Reject
+                                    </button>
+
+                                </form>
+
+                          <?php elseif ($request['status'] === 'approved'): ?>
+
+    <form method="POST" class="space-y-2">
+
+        <input
+            type="hidden"
+            name="complete_pause_request"
+            value="1"
+        >
+
+        <input
+            type="hidden"
+            name="request_id"
+            value="<?= (int)$request['id'] ?>"
+        >
+
+        <?php if ($request['request_type'] === 'pause'): ?>
+
+            <p class="text-orange-700 text-xs font-semibold">
+                Awaiting manual MikroTik pause
+            </p>
+
+            <button
+                type="submit"
+                onclick="return confirm('Have you manually paused this customer in MikroTik?')"
+                class="bg-orange-600 hover:bg-orange-700 text-white px-3 py-2 rounded text-xs w-full"
+            >
+                Mark as Paused
+            </button>
+
+        <?php else: ?>
+
+            <p class="text-blue-700 text-xs font-semibold">
+                Awaiting manual MikroTik resume
+            </p>
+
+            <button
+                type="submit"
+                onclick="return confirm('Have you manually resumed this customer in MikroTik?')"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-xs w-full"
+            >
+                Mark as Resumed
+            </button>
+
+        <?php endif; ?>
+
+    </form>
+
+                            <?php elseif ($request['status'] === 'completed'): ?>
+
+                                <span class="text-blue-700 text-xs">
+                                    Completed
+                                </span>
+
+                            <?php else: ?>
+
+                                <span class="text-gray-500 text-xs">
+                                    No action available
+                                </span>
+
+                            <?php endif; ?>
+
+                        </td>
+
+                    </tr>
+
+                <?php endwhile; ?>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <?php else: ?>
+
+        <p class="text-gray-500">
+            No subscription pause or resume requests found.
+        </p>
+
+    <?php endif; ?>
+
+</div>
+
+<!-- END SUBSCRIPTION PAUSE / RESUME REQUESTS -->
 
 <!-- USERS TABLE -->
 <div class="bg-white shadow rounded overflow-x-auto">
