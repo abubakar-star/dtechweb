@@ -232,6 +232,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 
 }
 
+// ================================================
+// LOAD CUSTOMER PAUSE / RESUME STATUS
+// ================================================
+
+$customerPauseActive = false;
+$customerPauseRequest = null;
+
+$currentUserId = (int) $_SESSION['user_id'];
+
+// Check whether the customer has an active pause.
+$stmt = $conn->prepare("
+    SELECT id, paused_at, original_expiry,
+           remaining_seconds_at_pause
+    FROM subscription_pause_history
+    WHERE user_id = ?
+    AND resumed_at IS NULL
+    ORDER BY paused_at DESC
+    LIMIT 1
+");
+
+$stmt->bind_param("i", $currentUserId);
+$stmt->execute();
+
+$activePauseData = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if ($activePauseData) {
+    $customerPauseActive = true;
+}
+
+// Get the customer's latest pause/resume request.
+$stmt = $conn->prepare("
+    SELECT id, request_type, status, requested_at,
+           admin_note, reviewed_at, completed_at
+    FROM subscription_pause_requests
+    WHERE user_id = ?
+    ORDER BY requested_at DESC, id DESC
+    LIMIT 1
+");
+
+$stmt->bind_param("i", $currentUserId);
+$stmt->execute();
+
+$customerPauseRequest = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
 $dashboardOverride = 'off';
 
 $stmt = $conn->prepare("
@@ -1050,6 +1096,122 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
   </div>
 </div>
 
+<!-- SUBSCRIPTION PAUSE / RESUME PANEL -->
+<div class="bg-white p-5 rounded-xl shadow mt-6">
+
+    <h3 class="text-lg font-bold text-gray-800">
+        Subscription Pause & Resume
+    </h3>
+
+    <p class="text-sm text-gray-500 mt-1">
+        You can request a temporary subscription pause during the first
+        10 days after activation or successful renewal.
+    </p>
+
+    <?php if (!empty($pauseRequestMessage)): ?>
+        <div class="mt-4 p-3 rounded text-sm
+            <?php echo $pauseRequestMessageType === 'success'
+                ? 'bg-green-100 text-green-700'
+                : 'bg-red-100 text-red-700'; ?>">
+            <?php echo htmlspecialchars($pauseRequestMessage); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($customerPauseActive): ?>
+
+        <div class="mt-4 p-4 bg-orange-50 rounded-lg">
+            <p class="font-semibold text-orange-800">
+                Your subscription is currently paused.
+            </p>
+
+            <p class="text-sm text-orange-700 mt-1">
+                Your remaining subscription time is being preserved.
+            </p>
+        </div>
+
+        <?php if (
+            $customerPauseRequest &&
+            $customerPauseRequest['request_type'] === 'resume' &&
+            in_array($customerPauseRequest['status'], ['pending', 'approved'], true)
+        ): ?>
+
+            <p class="mt-4 text-sm text-blue-700">
+                Your resume request is
+                <?php echo htmlspecialchars($customerPauseRequest['status']); ?>.
+            </p>
+
+        <?php else: ?>
+
+            <form method="POST" class="mt-4">
+                <input type="hidden"
+                       name="pause_csrf_token"
+                       value="<?php echo htmlspecialchars($_SESSION['pause_csrf_token']); ?>">
+
+                <button type="submit"
+                        name="subscription_request_action"
+                        value="resume"
+                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg">
+                    Request Resume
+                </button>
+            </form>
+
+        <?php endif; ?>
+
+    <?php else: ?>
+
+        <?php if (
+            $customerPauseRequest &&
+            in_array($customerPauseRequest['status'], ['pending', 'approved'], true)
+        ): ?>
+
+            <div class="mt-4 p-4 bg-blue-50 rounded-lg">
+                <p class="font-semibold text-blue-800">
+                    Your <?php echo htmlspecialchars($customerPauseRequest['request_type']); ?>
+                    request is
+                    <?php echo htmlspecialchars($customerPauseRequest['status']); ?>.
+                </p>
+
+                <p class="text-sm text-blue-700 mt-1">
+                    Please wait for the administrator to process your request.
+                </p>
+            </div>
+
+        <?php else: ?>
+
+            <?php if ($userStatus === 'active' && $expiryDate && strtotime($expiryDate) > time()): ?>
+
+                <form method="POST" class="mt-4">
+                    <input type="hidden"
+                           name="pause_csrf_token"
+                           value="<?php echo htmlspecialchars($_SESSION['pause_csrf_token']); ?>">
+
+                    <button type="submit"
+                            name="subscription_request_action"
+                            value="pause"
+                            class="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-lg">
+                        Request Subscription Pause
+                    </button>
+                </form>
+
+            <?php else: ?>
+
+                <p class="mt-4 text-sm text-gray-500">
+                    Subscription pause requests are unavailable for your current account status.
+                </p>
+
+            <?php endif; ?>
+
+        <?php endif; ?>
+
+    <?php endif; ?>
+
+    <p class="text-xs text-gray-400 mt-4">
+        Requests require administrator approval. Approval does not automatically
+        pause or resume your internet service.
+    </p>
+
+</div>
+<!-- END SUBSCRIPTION PAUSE / RESUME PANEL -->
 
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
