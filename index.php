@@ -1259,10 +1259,23 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 </div>
 
 
-    <span id="statusBadge"
-      class="block text-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
-      Status: Active
-    </span>
+  <?php
+$statusStyles = [
+    'active' => 'bg-green-100 text-green-700',
+    'paused' => 'bg-orange-100 text-orange-700',
+    'inactive' => 'bg-gray-100 text-gray-700',
+    'suspended' => 'bg-red-100 text-red-700',
+    'terminated' => 'bg-red-200 text-red-800',
+    'queued' => 'bg-blue-100 text-blue-700'
+];
+
+$statusClass = $statusStyles[$userStatus] ?? 'bg-gray-100 text-gray-700';
+?>
+
+<span id="statusBadge"
+      class="block text-center px-3 py-1 rounded-full text-sm font-medium <?php echo $statusClass; ?>">
+    Status: <?php echo htmlspecialchars(ucfirst($userStatus)); ?>
+</span>
   </div>
 </div>
 
