@@ -938,6 +938,21 @@ $invDteInv = generateInvoiceNumber($conn);
   position: relative;
 }
 
+/* Paused status animation */
+@keyframes pausedPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.25);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scale(1.04);
+        box-shadow: 0 0 0 6px rgba(234, 88, 12, 0);
+    }
+}
+
 .pulse-blue::after {
   content: "";
   position: absolute;
@@ -2398,8 +2413,7 @@ if (isInactive) {
     return;
   }
 
-
-// ---------- Paused ----------
+  // ---------- Paused ----------
 if (userStatus === 'paused') {
 
     statusBadge.innerText = "Status: Paused";
@@ -2407,19 +2421,22 @@ if (userStatus === 'paused') {
     statusBadge.className =
         "block text-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-700";
 
+    // Animated paused badge
+    statusBadge.style.animation = "pausedPulse 1.8s ease-in-out infinite";
+
     // Hide expiry countdown while subscription is paused
     expiryBtn.classList.add('hidden');
 
-    // Do not show an invoice simply because the original expiry passed
+    // Hide invoice button
     invoiceBtnWrapper.classList.add('hidden');
 
     if (expiryText) {
-        expiryText.innerText = "Subscription paused — remaining time preserved";
+        expiryText.innerText =
+            "Subscription paused — remaining time preserved";
     }
 
     return;
 }
-
 
     if (isNaN(dueDate.getTime())) {
       // handle null expiry dates safely
