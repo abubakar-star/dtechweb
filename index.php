@@ -938,21 +938,6 @@ $invDteInv = generateInvoiceNumber($conn);
   position: relative;
 }
 
-/* Paused status animation */
-@keyframes pausedPulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.25);
-    }
-
-    50% {
-        opacity: 0.8;
-        transform: scale(1.04);
-        box-shadow: 0 0 0 6px rgba(234, 88, 12, 0);
-    }
-}
-
 .pulse-blue::after {
   content: "";
   position: absolute;
@@ -1031,6 +1016,43 @@ $invDteInv = generateInvoiceNumber($conn);
   padding:10px 14px;
   border-radius:8px;
   cursor:pointer;
+}
+
+.paused-pulse-dot {
+    position: relative;
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    border-radius: 50%;
+    background: #f97316;
+}
+
+.paused-pulse-dot::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid #f97316;
+    border-radius: 50%;
+    animation: pausedDotPulse 1.5s ease-out infinite;
+}
+
+@keyframes pausedDotPulse {
+    0% {
+        transform: scale(0.7);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .paused-pulse-dot::before {
+        animation: none;
+    }
 }
 
 .install-popup{
@@ -2416,18 +2438,17 @@ if (isInactive) {
   // ---------- Paused ----------
 if (userStatus === 'paused') {
 
-    statusBadge.innerText = "Status: Paused";
+    statusBadge.innerHTML = `
+        <span class="inline-flex items-center justify-center gap-2">
+            <span class="paused-pulse-dot"></span>
+            <span>Status: Paused</span>
+        </span>
+    `;
 
     statusBadge.className =
         "block text-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-700";
 
-    // Animated paused badge
-    statusBadge.style.animation = "pausedPulse 1.8s ease-in-out infinite";
-
-    // Hide expiry countdown while subscription is paused
     expiryBtn.classList.add('hidden');
-
-    // Hide invoice button
     invoiceBtnWrapper.classList.add('hidden');
 
     if (expiryText) {
