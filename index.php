@@ -2440,8 +2440,7 @@ if (userStatus === 'paused') {
 
     statusBadge.innerHTML = `
         <span class="inline-flex items-center justify-center gap-2">
-            <span class="paused-pulse-dot"></span>
-            <span>Status: Paused</span>
+            <span>Status: Paused</span><span class="paused-pulse-dot"></span>
         </span>
     `;
 
