@@ -290,6 +290,10 @@ class="border p-2 rounded w-full">
 <option value="inactive" <?= $user['status']=='inactive'?'selected':'' ?>>Inactive</option>
 <option value="queued" <?= $user['status']=='queued'?'selected':'' ?>>Queued</option>
 <option value="active" <?= $user['status']=='active'?'selected':'' ?>>Active</option>
+<option value="paused"
+    <?= $user['status'] == 'paused' ? 'selected' : '' ?>>
+    Paused
+</option>
 <option value="suspended" <?= $user['status']=='suspended'?'selected':'' ?>>Suspended</option>
 <option value="terminated" <?= $user['status']=='terminated'?'selected':'' ?>>Terminated</option>
 </select>
