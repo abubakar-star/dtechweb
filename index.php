@@ -1313,10 +1313,10 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 }
 
 .skeleton-card {
-    height: 145px;
+    height: 105px;
     background: #fff;
     border-radius: 14px;
-    padding: 20px;
+    padding: 14px 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
 
