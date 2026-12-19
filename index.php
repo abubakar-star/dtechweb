@@ -1416,10 +1416,10 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
         <div class="w-6"></div>
     </div>
 
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen w-full">
 
         <!-- SIDEBAR -->
-        <aside class="skeleton-sidebar w-64 bg-white shadow-lg p-6 flex flex-col">
+        <aside class="skeleton-sidebar w-64 shrink-0 bg-white shadow-lg p-6 flex flex-col">
 
             <!-- Logo -->
             <div class="border-b pb-6 mb-6">
@@ -1451,7 +1451,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 
         <!-- MAIN DASHBOARD -->
-        <main class="flex-1 p-6 space-y-6 overflow-hidden">
+        <main class="flex-1 min-w-0 w-full p-6 space-y-6 overflow-hidden">
 
             <!-- WELCOME SECTION -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
