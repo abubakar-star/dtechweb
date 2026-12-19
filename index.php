@@ -1335,7 +1335,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
     background: #fff;
     border-radius: 14px;
     padding: 22px;
-    margin-bottom: 22px;
+    margin-bottom: 0;
     box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
 
@@ -1555,7 +1555,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                 <!-- TABLE HEADER -->
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 border-b pb-3 mb-4">
 
-                    <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                    <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
 
                     <div class="skeleton-shimmer h-4 w-20 rounded"></div>
 
@@ -1572,7 +1572,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                 <div class="space-y-5">
 
                     <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
@@ -1580,7 +1580,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                     </div>
 
                     <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
@@ -1588,7 +1588,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                     </div>
 
                     <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
@@ -1596,7 +1596,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                     </div>
 
                     <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
