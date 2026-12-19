@@ -1316,7 +1316,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
     height: 105px;
     background: #fff;
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 12px 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
 
