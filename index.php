@@ -1551,210 +1551,207 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 <!-- =====================================
      DASHBOARD SKELETON SCREEN
 ===================================== -->
-<div id="dashboardSkeleton">
 
-    <!-- MOBILE HEADER -->
-    <div class="md:hidden bg-white shadow-sm p-4 flex items-center justify-between">
-        <div class="skeleton-shimmer h-6 w-8 rounded"></div>
-        <div class="skeleton-shimmer h-5 w-36 rounded"></div>
-        <div class="w-6"></div>
-    </div>
+<div id="dashboardSkeleton" aria-hidden="true">
 
-    <div class="flex min-h-screen w-full">
+    <div class="skeleton-layout">
 
-        <!-- SIDEBAR -->
-        <aside class="skeleton-sidebar w-64 shrink-0 bg-white shadow-lg p-6 flex flex-col">
+        <!-- DESKTOP SIDEBAR -->
 
-            <!-- Logo -->
-            <div class="border-b pb-6 mb-6">
+        <aside class="skeleton-sidebar hidden md:flex md:flex-col">
+
+            <div class="skeleton-sidebar-brand">
+
                 <div class="skeleton-shimmer h-6 w-40 rounded mb-3"></div>
+
                 <div class="skeleton-shimmer h-4 w-28 rounded"></div>
-            </div>
-
-            <!-- Navigation -->
-            <div class="space-y-5 flex-1">
-
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
-
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
-
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
-
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
-
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
 
             </div>
 
-            <!-- Logout -->
-            <div class="border-t pt-5">
-                <div class="skeleton-shimmer h-10 w-full rounded"></div>
+            <nav class="skeleton-menu" aria-hidden="true">
+
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+
+            </nav>
+
+            <div class="skeleton-sidebar-logout">
+
+                <div class="skeleton-shimmer skeleton-menu-item rounded"></div>
+
             </div>
 
         </aside>
 
+        <!-- MAIN CONTENT -->
 
-        <!-- MAIN DASHBOARD -->
-        <main class="flex-1 min-w-0 w-full p-6 space-y-6 overflow-hidden">
+        <div class="skeleton-content">
 
-            <!-- WELCOME SECTION -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <!-- MOBILE HEADER -->
 
-                <div class="space-y-3">
+            <div class="skeleton-mobile-header md:hidden">
 
-                    <div class="skeleton-shimmer h-8 w-64 rounded"></div>
+                <div class="skeleton-shimmer h-6 w-8 rounded"></div>
 
-                    <div class="skeleton-shimmer h-4 w-48 rounded"></div>
+                <div class="skeleton-shimmer h-5 w-36 rounded"></div>
 
-                </div>
-
-
-              <!-- EXPIRY AND STATUS -->
-<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-
-    <!-- EXPIRY PLACEHOLDER -->
-    <div class="skeleton-shimmer h-9 w-44 rounded"></div>
-
-    <!-- STATUS PLACEHOLDER -->
-    <div class="skeleton-shimmer h-8 w-28 rounded-full"></div>
-
-</div>
+                <div class="w-6"></div>
 
             </div>
 
+            <main class="skeleton-main">
 
-            <!-- SUBSCRIPTION PAUSE / RESUME PANEL -->
-            <div class="skeleton-panel bg-white p-5 rounded-xl shadow space-y-4">
+                <!-- WELCOME HEADER -->
 
-                <div class="skeleton-shimmer h-6 w-64 rounded"></div>
+                <div class="skeleton-header">
 
-                <div class="skeleton-shimmer h-4 w-full max-w-xl rounded"></div>
+                    <div class="skeleton-header-left">
 
-                <div class="skeleton-shimmer h-12 w-full rounded-lg"></div>
+                        <div class="skeleton-shimmer h-8 w-64 rounded"></div>
 
-                <div class="skeleton-shimmer h-10 w-44 rounded-lg"></div>
+                        <div class="skeleton-shimmer h-4 w-48 rounded"></div>
 
-            </div>
-
-
-            <!-- DASHBOARD SUMMARY CARDS -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                <!-- CURRENT PLAN -->
-                <div class="skeleton-card bg-white rounded-xl shadow space-y-2">
-
-                    <div class="skeleton-shimmer h-4 w-28 rounded"></div>
-
-                    <div class="skeleton-shimmer h-7 w-36 rounded"></div>
-
-                    <div class="skeleton-shimmer h-4 w-32 rounded"></div>
-
-                </div>
-
-
-                <!-- TOTAL PAID -->
-                <div class="skeleton-card bg-white p-4 rounded-xl shadow space-y-4">
-
-                    <div class="skeleton-shimmer h-4 w-24 rounded"></div>
-
-                    <div class="skeleton-shimmer h-7 w-36 rounded"></div>
-
-                </div>
-
-
-                <!-- NEXT PAYMENT DUE -->
-                <div class="skeleton-card bg-white p-4 rounded-xl shadow space-y-4">
-
-                    <div class="skeleton-shimmer h-4 w-36 rounded"></div>
-
-                    <div class="skeleton-shimmer h-7 w-36 rounded"></div>
-
-                </div>
-
-            </div>
-
-
-            <!-- PAYMENT HISTORY -->
-            <div class="skeleton-panel bg-white p-6 rounded-xl shadow">
-
-                <div class="skeleton-shimmer h-6 w-40 rounded mb-6"></div>
-
-                <!-- TABLE HEADER -->
-                <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 border-b pb-3 mb-4">
-
-                    <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-
-                    <div class="skeleton-shimmer h-4 w-20 rounded"></div>
-
-                    <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-
-                    <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
-
-                    <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-
-                </div>
-
-
-                <!-- TABLE ROWS -->
-                <div class="space-y-5">
-
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                     </div>
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                    </div>
+                    <div class="skeleton-header-right">
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                    </div>
+                        <div class="skeleton-shimmer h-9 w-44 rounded"></div>
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded hidden sm:block"></div>
-                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+                        <div class="skeleton-shimmer h-8 w-28 rounded-full"></div>
+
                     </div>
 
                 </div>
 
+                <!-- SUBSCRIPTION PAUSE AND RESUME -->
 
-                <!-- TABLE PAGINATION -->
-                <div class="flex justify-center mt-8">
-                    <div class="skeleton-shimmer h-8 w-40 rounded"></div>
+                <?php if ($showPauseResumePanel): ?>
+
+                <section class="skeleton-subscription-panel">
+
+                    <div class="skeleton-shimmer h-6 w-64 rounded"></div>
+
+                    <div class="skeleton-shimmer skeleton-subscription-description"></div>
+
+                    <div class="skeleton-shimmer skeleton-allowance"></div>
+
+                    <div class="skeleton-shimmer skeleton-request-button"></div>
+
+                    <div class="skeleton-shimmer skeleton-panel-note"></div>
+
+                </section>
+
+                <?php endif; ?>
+
+                <!-- SUMMARY CARDS -->
+
+                <section class="skeleton-card-grid">
+
+                    <!-- CURRENT PLAN -->
+
+                    <div class="skeleton-card">
+
+                        <div class="skeleton-shimmer h-4 w-28 rounded"></div>
+
+                        <div class="skeleton-shimmer h-7 w-36 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-32 rounded"></div>
+
+                    </div>
+
+                    <!-- TOTAL PAID -->
+
+                    <div class="skeleton-card">
+
+                        <div class="skeleton-shimmer h-4 w-24 rounded"></div>
+
+                        <div class="skeleton-shimmer h-7 w-36 rounded"></div>
+
+                    </div>
+
+                    <!-- NEXT PAYMENT DUE -->
+
+                    <div class="skeleton-card">
+
+                        <div class="skeleton-shimmer h-4 w-36 rounded"></div>
+
+                        <div class="skeleton-shimmer h-7 w-36 rounded"></div>
+
+                    </div>
+
+                </section>
+
+                <!-- PAYMENT HISTORY -->
+
+                <section class="skeleton-payment-panel">
+
+                    <div class="skeleton-shimmer skeleton-payment-title rounded"></div>
+
+                    <!-- TABLE HEADER -->
+
+                    <div class="skeleton-table-grid skeleton-table-head">
+
+                        <div class="skeleton-shimmer skeleton-month h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer skeleton-status h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+
+                    </div>
+
+                    <!-- TABLE ROWS -->
+
+                    <?php for ($i = 0; $i < 4; $i++): ?>
+
+                    <div class="skeleton-table-grid skeleton-table-row">
+
+                        <div class="skeleton-shimmer skeleton-month h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-20 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer skeleton-status h-4 w-16 rounded"></div>
+
+                        <div class="skeleton-shimmer h-4 w-16 rounded"></div>
+
+                    </div>
+
+                    <?php endfor; ?>
+
+                    <div class="skeleton-shimmer skeleton-pagination rounded"></div>
+
+                </section>
+
+                <!-- NOTIFICATION PLACEHOLDER -->
+
+                <?php if (!empty($notice)): ?>
+
+                <div class="skeleton-notice">
+
+                    <div class="skeleton-shimmer h-4 w-full max-w-lg rounded"></div>
+
                 </div>
 
-            </div>
+                <?php endif; ?>
 
+            </main>
 
-            <!-- NOTIFICATION PLACEHOLDER -->
-            <div class="skeleton-panel bg-white p-4 rounded-xl shadow">
-
-                <div class="skeleton-shimmer h-4 w-full max-w-lg rounded"></div>
-
-            </div>
-
-        </main>
+        </div>
 
     </div>
 
 </div>
 
 <!-- END DASHBOARD SKELETON -->
+
        
     <div id="topLoader"></div>
 
