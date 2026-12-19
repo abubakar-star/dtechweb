@@ -1465,16 +1465,16 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                 </div>
 
 
-                <!-- EXPIRY, INVOICE AND STATUS -->
-                <div class="flex flex-col sm:flex-row gap-3">
+              <!-- EXPIRY AND STATUS -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-3">
 
-                    <div class="skeleton-shimmer h-10 w-36 rounded"></div>
+    <!-- EXPIRY PLACEHOLDER -->
+    <div class="skeleton-shimmer h-9 w-44 rounded"></div>
 
-                    <div class="skeleton-shimmer h-10 w-48 rounded"></div>
+    <!-- STATUS PLACEHOLDER -->
+    <div class="skeleton-shimmer h-8 w-28 rounded-full"></div>
 
-                    <div class="skeleton-shimmer h-9 w-28 rounded-full"></div>
-
-                </div>
+</div>
 
             </div>
 
