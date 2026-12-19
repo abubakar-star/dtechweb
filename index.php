@@ -1355,6 +1355,16 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 @media (max-width: 767px) {
 
+#dashboardSkeleton {
+    flex-direction: column;
+}
+
+.skeleton-layout {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
     .skeleton-sidebar {
         display: none;
     }
@@ -1410,13 +1420,13 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 <div id="dashboardSkeleton">
 
     <!-- MOBILE HEADER -->
-    <div class="md:hidden bg-white shadow-sm p-4 flex items-center justify-between">
+    <div class="skeleton-mobile-header md:hidden bg-white shadow-sm p-4 flex items-center justify-between">
         <div class="skeleton-shimmer h-6 w-8 rounded"></div>
         <div class="skeleton-shimmer h-5 w-36 rounded"></div>
         <div class="w-6"></div>
     </div>
 
-    <div class="flex min-h-screen w-full">
+    <div class="skeleton-layout flex min-h-screen w-full">
 
         <!-- SIDEBAR -->
         <aside class="skeleton-sidebar w-64 shrink-0 bg-white shadow-lg p-6 flex flex-col">
@@ -1480,17 +1490,24 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 
             <!-- SUBSCRIPTION PAUSE / RESUME PANEL -->
-            <div class="skeleton-panel bg-white p-5 rounded-xl shadow space-y-4">
+          <div class="skeleton-panel bg-white rounded-xl shadow space-y-4">
 
-                <div class="skeleton-shimmer h-6 w-64 rounded"></div>
+    <!-- Heading -->
+    <div class="skeleton-shimmer h-6 w-64 rounded"></div>
 
-                <div class="skeleton-shimmer h-4 w-full max-w-xl rounded"></div>
+    <!-- Description -->
+    <div class="skeleton-shimmer h-4 w-full max-w-xl rounded"></div>
 
-                <div class="skeleton-shimmer h-12 w-full rounded-lg"></div>
+    <!-- Warning / Allowance message -->
+    <div class="skeleton-shimmer h-11 w-full rounded-lg"></div>
 
-                <div class="skeleton-shimmer h-10 w-44 rounded-lg"></div>
+    <!-- Request button -->
+    <div class="skeleton-shimmer h-10 w-44 rounded-lg"></div>
 
-            </div>
+    <!-- Administrator approval note -->
+    <div class="skeleton-shimmer h-3 w-56 rounded"></div>
+
+</div>
 
 
             <!-- DASHBOARD SUMMARY CARDS -->
@@ -1509,7 +1526,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 
                 <!-- TOTAL PAID -->
-                <div class="skeleton-card bg-white p-4 rounded-xl shadow space-y-4">
+                <div class="skeleton-card bg-white rounded-xl shadow space-y-2">
 
                     <div class="skeleton-shimmer h-4 w-24 rounded"></div>
 
@@ -1519,7 +1536,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 
                 <!-- NEXT PAYMENT DUE -->
-                <div class="skeleton-card bg-white p-4 rounded-xl shadow space-y-4">
+                <div class="skeleton-card bg-white rounded-xl shadow space-y-2">
 
                     <div class="skeleton-shimmer h-4 w-36 rounded"></div>
 
@@ -1536,7 +1553,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                 <div class="skeleton-shimmer h-6 w-40 rounded mb-6"></div>
 
                 <!-- TABLE HEADER -->
-                <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 border-b pb-3 mb-4">
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 border-b pb-3 mb-4">
 
                     <div class="skeleton-shimmer h-4 w-16 rounded"></div>
 
@@ -1554,7 +1571,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                 <!-- TABLE ROWS -->
                 <div class="space-y-5">
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
@@ -1562,7 +1579,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                     </div>
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
@@ -1570,7 +1587,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                     </div>
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
@@ -1578,7 +1595,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                     </div>
 
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4 items-center">
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 items-center">
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-20 rounded"></div>
                         <div class="skeleton-shimmer h-4 w-16 rounded"></div>
