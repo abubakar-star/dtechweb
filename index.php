@@ -1497,7 +1497,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                 <!-- CURRENT PLAN -->
-                <div class="skeleton-card bg-white p-4 rounded-xl shadow space-y-4">
+                <div class="skeleton-card bg-white rounded-xl shadow space-y-2">
 
                     <div class="skeleton-shimmer h-4 w-28 rounded"></div>
 
