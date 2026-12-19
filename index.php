@@ -1477,7 +1477,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 
         <!-- MAIN DASHBOARD -->
-        <main class="flex-1 min-w-0 w-full p-6 space-y-6 overflow-hidden">
+        <main class="skeleton-main flex-1 min-w-0 w-full p-6 space-y-6 overflow-hidden">
 
             <!-- WELCOME SECTION -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1495,10 +1495,10 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 <div class="flex flex-col sm:flex-row sm:items-center gap-3">
 
     <!-- EXPIRY PLACEHOLDER -->
-    <div class="skeleton-shimmer h-9 w-44 rounded"></div>
+   <div class="skeleton-shimmer h-9 w-full sm:w-44 rounded"></div>
 
     <!-- STATUS PLACEHOLDER -->
-    <div class="skeleton-shimmer h-8 w-28 rounded-full"></div>
+   <div class="skeleton-shimmer h-8 w-full sm:w-28 rounded-full"></div>
 
 </div>
 
@@ -1512,10 +1512,13 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
     <div class="skeleton-shimmer h-6 w-64 rounded"></div>
 
     <!-- Description -->
+    <div class="space-y-2">
     <div class="skeleton-shimmer h-4 w-full max-w-xl rounded"></div>
+    <div class="skeleton-shimmer h-4 w-4/5 rounded sm:hidden"></div>
+</div>
 
     <!-- Warning / Allowance message -->
-    <div class="skeleton-shimmer h-11 w-full rounded-lg"></div>
+    <div class="skeleton-shimmer h-14 sm:h-11 w-full rounded-lg"></div>
 
     <!-- Request button -->
     <div class="skeleton-shimmer h-10 w-44 rounded-lg"></div>
