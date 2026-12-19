@@ -354,6 +354,14 @@ $stmt->bind_param(
     }
 }
 
+// ================= TOTAL CLIENT COUNT =================
+$totalClientsResult = $conn->query("SELECT COUNT(*) AS total FROM users");
+$totalClients = 0;
+
+if ($totalClientsResult) {
+    $totalClients = (int)$totalClientsResult->fetch_assoc()['total'];
+}
+
 // ================= FETCH USERS =================
 $users = $conn->query("
     SELECT
@@ -409,6 +417,13 @@ $users = $conn->query("
 
 <!-- USERS TABLE -->
 <div class="bg-white shadow rounded overflow-x-auto">
+
+    <div class="p-4 border-b bg-white">
+        <span class="text-gray-600 font-semibold">Total Clients:</span>
+        <span class="text-blue-700 font-bold text-xl ml-2">
+            <?= number_format($totalClients) ?>
+        </span>
+    </div>
 <table class="w-full text-sm">
 <thead class="bg-gray-200 text-gray-700">
 
