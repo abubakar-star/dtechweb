@@ -1323,7 +1323,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 .skeleton-card-line {
     height: 13px;
     width: 55%;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
 }
 
 .skeleton-card-value {
