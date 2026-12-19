@@ -1396,6 +1396,22 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
     .skeleton-button {
         width: 110px;
     }
+
+    #dashboardSkeleton .skeleton-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+#dashboardSkeleton .skeleton-sidebar {
+    display: none !important;
+}
+
+#dashboardSkeleton .skeleton-main {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+}
 }
 
 /* Accessibility */
