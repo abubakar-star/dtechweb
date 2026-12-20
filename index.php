@@ -3568,15 +3568,28 @@ if (
 
     }
 
-    // Wait until the page and its resources finish loading.
-    window.addEventListener('load', function () {
+    // Reveal the server-rendered dashboard as soon as its HTML is parsed.
+    // Do not wait for images, fonts, or other external resources to finish.
+    function revealDashboard() {
 
-        // Prevent the skeleton from disappearing too quickly.
+        // Keep a brief display so the loading transition remains perceptible.
         setTimeout(removeSkeleton, 500);
 
-    });
+    }
 
-    // Fallback in case an external resource takes too long.
+    if (document.readyState === 'loading') {
+
+        document.addEventListener('DOMContentLoaded', revealDashboard, {
+            once: true
+        });
+
+    } else {
+
+        revealDashboard();
+
+    }
+
+    // Safety fallback.
     setTimeout(removeSkeleton, 5000);
 
 })();
