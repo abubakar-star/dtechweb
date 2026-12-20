@@ -677,10 +677,7 @@ $discountFormatted =
 $totalDueFormatted =
     'KES ' . number_format($dashboardPayableAmount, 2);
 
-// Fetch the latest notice
-$notice_sql = "SELECT message, link FROM notices ORDER BY created_at DESC LIMIT 1";
-$notice_result = $conn->query($notice_sql);
-$notice = $notice_result->fetch_assoc();
+
 
 /*
 // Fetch payment history (include invoice_number)
@@ -1983,15 +1980,11 @@ if (!$hasPaid && $dashboardOverride === 'on') {
       </div>
     </div>
 
-    <!-- Notification -->
-    <?php if (!empty($notice)): ?>
-      <div class="bg-yellow-100 p-4 rounded-xl shadow text-yellow-800 text-sm">
-        <strong>Notice:</strong> <?php echo htmlspecialchars($notice['message']); ?>
-        <?php if (!empty($notice['link'])): ?>
-          <a href="<?php echo htmlspecialchars($notice['link']); ?>" class="text-blue-600 underline" target="_blank">Read more</a>
-        <?php endif; ?>
-      </div>
-    <?php endif; ?>
+  <!-- Independently Loaded Dashboard Notification -->
+<div
+    id="dashboardNotice"
+    class="bg-yellow-100 p-4 rounded-xl shadow text-yellow-800 text-sm hidden"
+></div>
   </main>
 </div>
 
@@ -3207,6 +3200,82 @@ document.addEventListener("DOMContentLoaded", function () {
     select.addEventListener("change", updateVisibleRows);
 
     loadPaymentHistory();
+
+});
+
+// ====== Independent Dashboard Notification Loading ======
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const noticeBox = document.getElementById("dashboardNotice");
+
+    if (!noticeBox) return;
+
+    fetch("load_dashboard_notice.php", {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+            "Accept": "application/json"
+        }
+    })
+
+    .then(function (response) {
+
+        if (!response.ok) {
+            throw new Error("Dashboard notice request failed.");
+        }
+
+        return response.json();
+
+    })
+
+    .then(function (data) {
+
+        if (!data.success || !data.notice) {
+            return;
+        }
+
+        const notice = data.notice;
+
+        // Create the notice heading.
+        const heading = document.createElement("strong");
+        heading.textContent = "Notice:";
+
+        noticeBox.appendChild(heading);
+
+        // Add the notice message.
+        noticeBox.appendChild(
+            document.createTextNode(" " + (notice.message || ""))
+        );
+
+        // Add Read more link only when a link exists.
+        if (notice.link) {
+
+            const link = document.createElement("a");
+
+            link.href = notice.link;
+            link.textContent = "Read more";
+            link.className = "text-blue-600 underline";
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            noticeBox.appendChild(
+                document.createTextNode(" ")
+            );
+
+            noticeBox.appendChild(link);
+        }
+
+        // Display the notification.
+        noticeBox.classList.remove("hidden");
+
+    })
+
+    .catch(function (error) {
+
+        console.error("Dashboard notice error:", error);
+
+    });
 
 });
 
