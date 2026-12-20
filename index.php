@@ -1763,6 +1763,7 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 
 </div>
 
+</div> <!-- Close the main Top Bar -->
 
 <!-- SUBSCRIPTION PAUSE / RESUME PANEL -->
 <!-- SUBSCRIPTION PAUSE / RESUME PANEL -->
