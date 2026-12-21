@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 // TEMPORARY ACCESS PROTECTION
 // Replace this with your own long random secret.
-$test_token = 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET';
+$test_token = 'dfdfdsdd333333';
 
 $provided_token = $_GET['token'] ?? '';
 
