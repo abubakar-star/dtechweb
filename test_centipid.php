@@ -59,6 +59,8 @@ $data = $response !== false
 
 echo json_encode([
     'success' => $http_code === 200,
+    'request_method' => 'GET',
+    'full_url' => $url,
     'http_status' => $http_code,
     'url_correct' => $api_url ===
         'https://dtechfaiba.centipidbilling.com',
