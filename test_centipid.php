@@ -75,7 +75,6 @@ if ($response === false) {
 
 // CHECK JSON RESPONSE
 
-<?php
 
 header('Content-Type: application/json');
 
