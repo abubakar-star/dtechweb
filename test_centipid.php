@@ -29,7 +29,7 @@ if ($api_url === '' || $api_key === '') {
     ]));
 }
 
-// CENTIPID API REQUEST
+
 $url = $api_url . '/users';
 
 $ch = curl_init($url);
