@@ -4393,7 +4393,19 @@ console.log('Detected device model:', deviceModel);
 
         });
 
-        const result = await response.json();
+        const responseText = await response.text();
+
+console.log('Server HTTP status:', response.status);
+console.log('Server response:', responseText);
+
+let result;
+
+try {
+    result = JSON.parse(responseText);
+} catch (error) {
+    console.error('PHP did not return JSON:', responseText);
+    return;
+}
 
         if (result.success) {
 
