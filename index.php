@@ -82,7 +82,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 // ======================================
 // RECEIVE DEVICE MODEL FROM JAVASCRIPT
 // ======================================
+if (!isset($_SESSION['user_id'])) {
 
+    createLog(
+        $conn,
+        'security',
+        'unauthorized_dashboard_access',
+        'Unauthorized attempt to access dashboard',
+        'warning'
+    );
+
+    header("Location: login.php");
+    exit();
+}
 // ======================================
 // RECEIVE DEVICE NAME FROM JAVASCRIPT
 // ======================================
@@ -99,25 +111,20 @@ if (
     $model = trim($_POST['device_model'] ?? '');
 
     if ($model === '' || strtolower($model) === 'unknown') {
-
         echo json_encode([
             'success' => false,
             'message' => 'Device model unavailable'
         ]);
-
         exit;
     }
 
-    // Convert technical model code to commercial name
     $model = getCommercialDeviceName($model);
-
     $model = substr($model, 0, 255);
 
     $stmt = $conn->prepare("
         INSERT INTO user_device_models
         (user_id, device_model)
         VALUES (?, ?)
-
         ON DUPLICATE KEY UPDATE
         device_model = VALUES(device_model)
     ");
@@ -130,30 +137,6 @@ if (
 
     echo json_encode([
         'success' => $success,
-        'device_model' => $model
-    ]);
-
-    exit;
-}
-
-    $model = substr($model, 0, 255);
-
-    $user_id = (int) $_SESSION['user_id'];
-
-    $stmt = $conn->prepare("
-        INSERT INTO user_device_models
-        (user_id, device_model)
-        VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE
-        device_model = VALUES(device_model)
-    ");
-
-    $stmt->bind_param("is", $user_id, $model);
-    $stmt->execute();
-    $stmt->close();
-
-    echo json_encode([
-        'success' => true,
         'device_model' => $model
     ]);
 
