@@ -1873,38 +1873,35 @@ padding-bottom: 30px; /* 👈 THIS lifts it off the bottom */
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
     <!-- Left Section: Welcome + IP + Device Model -->
-    <div class="flex flex-col">
+   <!-- Left Section: Welcome + IP + Device -->
+<div class="flex flex-col">
 
-        <h2 class="text-2xl font-bold">
-            Welcome, <?php echo htmlspecialchars($fullName); ?>!
-        </h2>
+    <h2 class="text-2xl font-bold">
+        Welcome, <?php echo htmlspecialchars($fullName); ?>!
+    </h2>
 
-        <p class="text-sm text-gray-600">
-            I.P ADDRESS:
-            <?php echo htmlspecialchars($ip); ?>
-        </p>
+<div class="flex flex-col sm:flex-row sm:items-center sm:gap-2">
 
-     <?php if (!empty($deviceModel) && $deviceModel !== 'Unknown'): ?>
+    <p class="text-sm text-gray-600">
+        I.P ADDRESS:
+        <?php echo htmlspecialchars($ip); ?>
+    </p>
+
+    <span class="hidden sm:inline text-gray-500">||</span>
 
     <p
         id="deviceModelDisplay"
         class="text-sm text-gray-600"
     >
-        DEVICE NAME:
-        <?php echo htmlspecialchars($deviceModel); ?>
+        <?php
+        $isPhone = preg_match('/Android|iPhone|iPad/i', $userAgent);
+        echo $isPhone ? 'YOUR PHONE' : 'DEVICE NAME: ' . htmlspecialchars($deviceModel);
+        ?>
     </p>
 
-<?php else: ?>
+</div>
 
-    <p
-        id="deviceModelDisplay"
-        class="text-sm text-gray-600"
-        style="display:none;"
-    ></p>
-
-<?php endif; ?>
-
-    </div>
+</div>
 
 
   <!-- Right Section: Buttons + Status -->
@@ -4416,8 +4413,11 @@ try {
 
             if (display) {
 
-                display.textContent =
-                    'DEVICE NAME: ' + result.device_model;
+               const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+display.textContent = isPhone
+    ? 'YOUR PHONE'
+    : 'DEVICE NAME: ' + result.device_model;
 
                 display.style.display = 'block';
 
