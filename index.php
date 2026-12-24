@@ -4372,7 +4372,7 @@ if (
     // ==================================
 
     try {
-
+console.log('Detected device model:', deviceModel);
         const body = new URLSearchParams();
 
         body.set('action', 'save_device_model');
