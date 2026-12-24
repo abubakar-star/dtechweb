@@ -4372,6 +4372,18 @@ if (display && isPhone) {
     display.textContent = 'YOUR PHONE';
     display.style.display = 'block';
 }
+// Detect phone immediately
+const isPhone =
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    navigator.userAgentData?.mobile === true;
+
+const display = document.getElementById('deviceModelDisplay');
+
+// Display phone label immediately
+if (display && isPhone) {
+    display.textContent = 'YOUR PHONE';
+    display.style.display = 'block';
+}
 
 // Do not save an unknown device
 if (!deviceModel || deviceModel === 'Unknown') {
@@ -4418,13 +4430,7 @@ try {
     return;
 }
 
-        if (result.success) {
-
-            const display = document.getElementById(
-                'deviceModelDisplay'
-            );
-
-       if (display) {
+    if (result.success && display) {
     display.textContent = isPhone
         ? 'YOUR PHONE'
         : 'DEVICE NAME: ' + result.device_model;
